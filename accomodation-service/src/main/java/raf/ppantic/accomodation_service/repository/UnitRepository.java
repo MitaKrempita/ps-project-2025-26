@@ -1,4 +1,0 @@
-package raf.ppantic.accomodation_service.repository;
-
-public interface UnitRepository {
-}
