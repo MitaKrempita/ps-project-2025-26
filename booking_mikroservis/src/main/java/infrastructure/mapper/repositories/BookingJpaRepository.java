@@ -3,6 +3,7 @@ package infrastructure.mapper.repositories;
 import domain.model.BookingModel;
 import domain.repository.BookingRepository;
 import infrastructure.mapper.entity.BookingMapper;
+import infrastructure.mapper.repositories.spring.SpringBookingJpaRepository;
 import infrastructure.persistance.BookingEntity;
 import org.springframework.stereotype.Repository;
 

@@ -3,6 +3,9 @@ package application.useCase;
 import domain.model.CancellationPolicyModel;
 import domain.repository.CancellationPolicyRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
 
 @Service
 public class CancellationPolicyUseCase {
@@ -17,7 +20,11 @@ public class CancellationPolicyUseCase {
     public CancellationPolicyModel update(CancellationPolicyModel cancellationPolicyModel) {
     return cancellationPolicyRepository.update(cancellationPolicyModel);
     }
-    public void delete(CancellationPolicyModel cancellationPolicyModel) {
-        cancellationPolicyRepository.delete(cancellationPolicyModel);
+    @Transactional
+    public void delete(Integer id) {
+        cancellationPolicyRepository.delete(id);
+    }
+    public Optional<CancellationPolicyModel> findById(Integer id) {
+        return cancellationPolicyRepository.findById(id);
     }
 }

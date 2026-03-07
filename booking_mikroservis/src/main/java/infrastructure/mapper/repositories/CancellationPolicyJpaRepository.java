@@ -3,8 +3,11 @@ package infrastructure.mapper.repositories;
 import domain.model.CancellationPolicyModel;
 import domain.repository.CancellationPolicyRepository;
 import infrastructure.mapper.entity.CancellationPolicyMapper;
+import infrastructure.mapper.repositories.spring.SpringCancellationPolicyRepository;
 import infrastructure.persistance.CancellationPolicyEntity;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 @Repository
 public class CancellationPolicyJpaRepository implements CancellationPolicyRepository {
@@ -32,8 +35,12 @@ public class CancellationPolicyJpaRepository implements CancellationPolicyReposi
     }
 
     @Override
-    public void delete(CancellationPolicyModel cancellationPolicyModel) {
-        CancellationPolicyEntity entity = cancellationPolicyMapper.zaEntity(cancellationPolicyModel);
-        cancellationPolicyRepository.delete(entity);
+    public void delete(Integer id) {
+        cancellationPolicyRepository.deleteById(id);
+    }
+
+    @Override
+    public Optional<CancellationPolicyModel> findById(Integer id) {
+        return cancellationPolicyRepository.findById(id).map(cancellationPolicyMapper::zaDomen);
     }
 }

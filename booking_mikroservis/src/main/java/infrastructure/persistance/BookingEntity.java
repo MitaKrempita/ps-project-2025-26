@@ -1,10 +1,12 @@
 package infrastructure.persistance;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.Date;
+import java.util.List;
 
 
 @Table(name = "bookings")
@@ -31,6 +33,13 @@ public class BookingEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "policy_id", insertable = false, updatable = false)
     private CancellationPolicyEntity policy;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.REMOVE)
+    private List<AddOnItemEntity> addOnItems;
+
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.REMOVE)
+    private List<BookingStatusLogEntity> statusLogs;
 
     private Date startDate;
     private Date endDate;

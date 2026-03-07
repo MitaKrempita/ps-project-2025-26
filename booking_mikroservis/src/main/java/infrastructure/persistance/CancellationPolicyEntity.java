@@ -1,6 +1,9 @@
 package infrastructure.persistance;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
+import java.util.List;
 
 
 @Table(name = "cancellation_policies")
@@ -9,6 +12,10 @@ public class CancellationPolicyEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Integer id;
     @Column(name = "policy_name") private String policyName;
     @Column(name = "refund_percentage") private int refundPercentage;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "policy", cascade = CascadeType.REMOVE)
+    private List<BookingEntity> bookings;
 
     public Integer getId() {
         return id;

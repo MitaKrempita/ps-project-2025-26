@@ -3,6 +3,7 @@ package infrastructure.mapper.repositories;
 import domain.model.AddOnItemModel;
 import domain.repository.AddOnItemRepository;
 import infrastructure.mapper.entity.AddOnItemMapper;
+import infrastructure.mapper.repositories.spring.SpringAddOnItemJpaRepository;
 import infrastructure.persistance.AddOnItemEntity;
 import org.springframework.stereotype.Repository;
 
@@ -33,5 +34,15 @@ public class AddOnItemJpaRepository implements AddOnItemRepository {
     @Override
     public List<AddOnItemModel> findAllByBookingId(Integer id) {
         return repository.findAllByBookingId(id).stream().map(mapper::zaModel).toList();
+    }
+
+    @Override
+    public void deleteById(Integer id) {
+         repository.deleteById(id);
+    }
+
+    @Override
+    public void deleteAllByBookingId(Integer id) {
+        repository.deleteAllByBookingId(id);
     }
 }

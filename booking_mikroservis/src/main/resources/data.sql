@@ -12,3 +12,6 @@ INSERT INTO bookings (unit_id, guest_id, policy_id, start_date, end_date, total_
 INSERT INTO add_on_items (booking_id,service_name,price) VALUES
     (1,'Dodatan Krevet',250.00),
     (2,'Opremljen Frizider',150.50);
+INSERT INTO booking_status_logs (booking_id,old_status,new_status,changed_at) VALUES
+    (1,'PENDING','CONFIRMED','2026-03-20 14:00:00'),
+    (2,'PENDING','DENIED','2026-03-21 12:00:00');

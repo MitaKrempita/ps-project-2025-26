@@ -1,4 +1,4 @@
-package infrastructure.mapper.repositories;
+package infrastructure.mapper.repositories.spring;
 
 import infrastructure.persistance.CancellationPolicyEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
