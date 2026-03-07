@@ -23,7 +23,6 @@ public class BookingJpaRepository implements BookingRepository {
     @Override
     public BookingModel save(BookingModel booking) {
         BookingEntity entity = bookingmaper.zaEntitet(booking);
-        entity.setId(0);
         entity = springJpaRepository.save(entity);
         return bookingmaper.zaDomen(entity);
     }

@@ -1,21 +1,20 @@
 package infrastructure.persistance;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
+
+@Table(name = "cancellation_policies")
 @Entity
 public class CancellationPolicyEntity {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private int id;
-    private String policyName;
-    private int refundPercentage;
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Integer id;
+    @Column(name = "policy_name") private String policyName;
+    @Column(name = "refund_percentage") private int refundPercentage;
 
-    public int getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 

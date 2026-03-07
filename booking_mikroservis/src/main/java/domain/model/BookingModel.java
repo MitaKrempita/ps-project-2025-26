@@ -9,10 +9,10 @@ import java.util.Date;
 @Setter
 public class BookingModel {
 
-    private int id;
+    private Integer id;
     private int unitId;
     private int guestId;
-    private int policyId;
+    private Integer policyId;
     private Date startDate;
     private Date endDate;
     private double totalPrice;

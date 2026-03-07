@@ -20,7 +20,6 @@ public class CancellationPolicyJpaRepository implements CancellationPolicyReposi
     @Override
     public CancellationPolicyModel save(CancellationPolicyModel cancellationPolicyModel) {
         CancellationPolicyEntity cancellationPolicyEntity = cancellationPolicyMapper.zaEntity(cancellationPolicyModel);
-        cancellationPolicyEntity.setId(0);
         cancellationPolicyEntity =  cancellationPolicyRepository.save(cancellationPolicyEntity);
         return cancellationPolicyMapper.zaDomen(cancellationPolicyEntity);
     }

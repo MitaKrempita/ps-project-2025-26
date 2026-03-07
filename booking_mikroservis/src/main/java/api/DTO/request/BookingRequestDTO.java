@@ -14,7 +14,6 @@ import java.util.Date;
 @Setter
 public class BookingRequestDTO {
 
-    @NotNull
     @Schema(example = "1")
     private Integer id;
     @NotNull
@@ -31,6 +30,7 @@ public class BookingRequestDTO {
     @NotNull
     @Schema(example = "2026-03-23T11:00:00")
     private Date endDate;
+    @NotNull
     @Positive
     @Schema(example = "180")
     private Integer totalPrice;

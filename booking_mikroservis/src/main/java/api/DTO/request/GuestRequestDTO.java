@@ -8,7 +8,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class GuestRequestDTO {
-    @NotNull
     @Schema(example = "1")
     private Integer id;
     @NotNull

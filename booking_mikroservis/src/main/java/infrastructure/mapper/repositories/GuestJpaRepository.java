@@ -42,7 +42,6 @@ public class GuestJpaRepository implements GuestRepository {
     @Override
     public GuestModel saveGuest(GuestModel guest) {
         GuestEntity entity = guestMapper.zaEntitet(guest);
-        entity.setId(null);
         GuestEntity saved = springGuestJpaRepository.save(entity);
         return guestMapper.zaDomen(saved);
     }
