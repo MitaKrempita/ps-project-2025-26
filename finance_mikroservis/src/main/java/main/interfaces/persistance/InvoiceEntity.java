@@ -2,6 +2,8 @@ package main.interfaces.persistance;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 
 @Table(name = "invoices")
 @Entity
@@ -12,6 +14,9 @@ public class InvoiceEntity {
     private Double subtotal;
     @Column(name = "total_amount") private Double totalAmount;
     private String status;
+
+    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<TransactionEntity> transactions;
 
     public Integer getId() {
         return id;
@@ -59,5 +64,13 @@ public class InvoiceEntity {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public List<TransactionEntity> getTransactions() {
+        return transactions;
+    }
+
+    public void setTransactions(List<TransactionEntity> transactions) {
+        this.transactions = transactions;
     }
 }
