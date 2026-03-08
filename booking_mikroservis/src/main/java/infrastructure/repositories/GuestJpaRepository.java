@@ -1,9 +1,9 @@
-package infrastructure.mapper.repositories;
+package infrastructure.repositories;
 
 import domain.model.GuestModel;
 import domain.repository.GuestRepository;
 import infrastructure.mapper.entity.GuestMapper;
-import infrastructure.mapper.repositories.spring.SpringGuestJpaRepository;
+import infrastructure.repositories.spring.SpringGuestJpaRepository;
 import infrastructure.persistance.GuestEntity;
 import org.springframework.stereotype.Repository;
 

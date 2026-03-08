@@ -1,4 +1,4 @@
-package infrastructure.mapper.repositories.spring;
+package infrastructure.repositories.spring;
 
 import infrastructure.persistance.BookingStatusLogEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
