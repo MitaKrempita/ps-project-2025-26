@@ -11,6 +11,9 @@ public class InvoiceEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Integer id;
     @Column(name = "booking_id") private Integer bookingId;
     @Column(name = "tax_rate_id") private Integer taxRateId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "tax_rate_id", insertable = false, updatable = false)
+    private TaxRateEntity taxRate;
     private Double subtotal;
     @Column(name = "total_amount") private Double totalAmount;
     private String status;
@@ -72,5 +75,13 @@ public class InvoiceEntity {
 
     public void setTransactions(List<TransactionEntity> transactions) {
         this.transactions = transactions;
+    }
+
+    public TaxRateEntity getTaxRate() {
+        return taxRate;
+    }
+
+    public void setTaxRate(TaxRateEntity taxRate) {
+        this.taxRate = taxRate;
     }
 }
