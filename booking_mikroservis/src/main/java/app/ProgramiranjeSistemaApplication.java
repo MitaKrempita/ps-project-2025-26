@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @SpringBootApplication(scanBasePackages = {"api", "application", "domain", "infrastructure"})
 @AutoConfigurationPackage(basePackages = {"api", "application", "domain", "infrastructure"})
-@EnableJpaRepositories(basePackages = "infrastructure.mapper.repositories")
+@EnableJpaRepositories(basePackages = "infrastructure.repositories.spring")
 public class ProgramiranjeSistemaApplication {
 
     public static void main(String[] args) {

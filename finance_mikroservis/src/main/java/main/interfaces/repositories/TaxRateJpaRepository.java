@@ -30,15 +30,16 @@ public class TaxRateJpaRepository implements TaxRateRepository {
     @Transactional
     @Override
     public TaxRateModel update(TaxRateModel taxRateModel) {
+        Optional<TaxRateEntity> existing = repositories.findById(taxRateModel.getId());
+        if (existing.isEmpty()) {
+            return null;
+        }
         repositories.updateTaxRate(
                 taxRateModel.getId(),
                 taxRateModel.getTaxName(),
                 taxRateModel.getPercentage()
         );
-        TaxRateEntity updated = repositories.findById(taxRateModel.getId())
-                .orElseThrow(() -> new RuntimeException("TaxRate not found"));
-
-        return mapper.zaModel(updated);
+        return mapper.zaModel(repositories.findById(taxRateModel.getId()).get());
     }
 
     @Override

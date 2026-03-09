@@ -8,13 +8,13 @@ import java.time.Instant;
 public class BookingStatusLogRequestDTO {
     @Schema(example = "1") private Integer id;
 
-    @NotNull @Schema(example = "1") private Integer bookingId;
+    @NotNull @Schema(example = "1",description = "id za booking") private Integer bookingId;
 
-    @NotNull @Schema(example = "PENDING") private String oldStatus;
+    @NotNull @Schema(example = "PENDING",description = "status pre promene za booking") private String oldStatus;
 
-    @NotNull @Schema(example = "CONFIRMED") private String newStatus;
+    @NotNull @Schema(example = "CONFIRMED",description = "status posle promene za booking") private String newStatus;
 
-    @NotNull @Schema(example = "2024-01-01T12:00:00Z") private Instant changedAt;
+    @NotNull @Schema(example = "2024-01-01T12:00:00Z",description = "kada se desila promena") private Instant changedAt;
 
     public Integer getId() {
         return id;

@@ -7,3 +7,6 @@ INSERT INTO transactions(invoice_id,payment_method_id,amount,transaction_date) V
 INSERT INTO tax_rates(tax_name,percentage) VALUES
         ('Mastercard',3),
         ('Evropska Unija',10);
+INSERT INTO payment_methods(method_name,is_active) VALUES
+        ('Cekovi',TRUE),
+        ('Kesh',FALSE);

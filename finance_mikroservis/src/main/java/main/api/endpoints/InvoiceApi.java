@@ -1,5 +1,6 @@
 package main.api.endpoints;
 
+import jakarta.validation.Valid;
 import main.api.DTO.mapper.InvoiceDTOMapper;
 import main.api.DTO.request.InvoiceRequestDTO;
 import main.api.DTO.response.InvoiceResponseDTO;
@@ -37,11 +38,15 @@ public class InvoiceApi {
     }
     @PostMapping
     public ResponseEntity<InvoiceResponseDTO> save(@RequestBody InvoiceRequestDTO invoiceRequestDTO) {
-        InvoiceModel model = mapper.zaDomen(invoiceRequestDTO);
-        model.setId(null);
-        model = useCase.save(model);
-        InvoiceResponseDTO responseDTO = mapper.zaResponse(model);
-        return ResponseEntity.created(URI.create("/invoices/"+model.getId())).body(responseDTO);
+        try {
+            InvoiceModel model = mapper.zaDomen(invoiceRequestDTO);
+            model.setId(null);
+            model = useCase.save(model);  // ovde će baciti exception ako booking ne postoji
+            InvoiceResponseDTO responseDTO = mapper.zaResponse(model);
+            return ResponseEntity.created(URI.create("/invoices/"+model.getId())).body(responseDTO);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
     @PutMapping("/{id}")
     public ResponseEntity<InvoiceResponseDTO> update(@PathVariable Integer id, @RequestBody InvoiceRequestDTO invoiceRequestDTO) {
@@ -59,6 +64,10 @@ public class InvoiceApi {
         }
         useCase.delete(model.get());
         return ResponseEntity.noContent().build();
-
+    }
+    @GetMapping("/bookings/{bookingId}/total")
+    public ResponseEntity<Double> getTotal(@Valid @PathVariable Integer bookingId)
+    {
+        return ResponseEntity.ok().body(useCase.totalByBookingId(bookingId));
     }
 }

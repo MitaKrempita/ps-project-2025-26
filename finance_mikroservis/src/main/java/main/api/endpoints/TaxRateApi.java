@@ -48,6 +48,8 @@ public class TaxRateApi {
         TaxRateModel model = mapper.zaDomen(taxRateRequestDTO);
         model.setId(id);
         model = useCase.update(model);
+        if(model == null)
+            return ResponseEntity.notFound().build();
         return ResponseEntity.ok(mapper.zaResponse(model));
     }
     @DeleteMapping("/{id}")

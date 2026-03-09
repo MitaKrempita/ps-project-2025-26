@@ -53,4 +53,10 @@ public class InvoiceJpaRepository implements InvoiceRepository {
         InvoiceEntity entity = mapper.zaEntitet(invoiceModel);
         repository.delete(entity);
     }
+
+    @Override
+    public List<InvoiceModel> findAllByBookingId(Integer bookingId) {
+        return repository.findAllByBookingId(bookingId).stream().map(mapper::zaDomen).toList();
+    }
+
 }

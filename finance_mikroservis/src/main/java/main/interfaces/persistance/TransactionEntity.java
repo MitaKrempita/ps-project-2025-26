@@ -3,6 +3,7 @@ package main.interfaces.persistance;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.util.List;
 
 @Table(name = "transactions")
 @Entity
@@ -15,6 +16,10 @@ public class TransactionEntity {
     private InvoiceEntity invoice;
 
     @Column(name = "payment_method_id") private Integer paymentMethodId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "payment_method_id", insertable = false, updatable = false)
+    private PaymentMethodEntity paymentMethod;
+
     private Double amount;
     @Column(name = "transaction_date") private Instant transactionDate;
 
@@ -64,5 +69,13 @@ public class TransactionEntity {
 
     public void setInvoice(InvoiceEntity invoice) {
         this.invoice = invoice;
+    }
+
+    public PaymentMethodEntity getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(PaymentMethodEntity paymentMethod) {
+        this.paymentMethod = paymentMethod;
     }
 }

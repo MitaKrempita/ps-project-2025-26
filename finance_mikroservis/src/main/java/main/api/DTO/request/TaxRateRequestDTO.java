@@ -7,7 +7,7 @@ import lombok.Data;
 
 @Data
 public class TaxRateRequestDTO {
-    @Schema(example = "1")private Integer id;
-    @Schema(example = "Samohrana majka") @NotEmpty private String taxName;
-    @Schema(example = "250") @Positive @NotNull private Double percentage;
+    @Schema(example = "1",description = "id porezne rate")private Integer id;
+    @Schema(example = "Samohrana majka", description = "naziv porezne rate") @NotEmpty private String taxName;
+    @Schema(example = "250",description = "procenat porezne marze") @Positive @NotNull private Double percentage;
 }

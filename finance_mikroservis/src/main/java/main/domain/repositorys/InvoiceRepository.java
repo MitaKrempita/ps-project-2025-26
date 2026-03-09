@@ -11,4 +11,5 @@ public interface InvoiceRepository {
     List<InvoiceModel> findAll();
     InvoiceModel update(InvoiceModel invoiceModel);
     void delete(InvoiceModel invoiceModel);
+    List<InvoiceModel> findAllByBookingId (Integer bookingId);
 }

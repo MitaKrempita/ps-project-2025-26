@@ -8,11 +8,11 @@ import lombok.Data;
 
 @Data
 public class AddOnItemRequestDTO {
-    @Schema(example = "1") private Integer id;
+    @Schema(example = "1", description = "id za torku") private Integer id;
 
-    @NotNull @Schema(example = "1") private Integer bookingId;
+    @NotNull @Schema(example = "1", description = "id za konkretan booking") private Integer bookingId;
 
-    @NotEmpty @Schema(example = "Dodatan Krevet") private String serviceName;
+    @NotEmpty @Schema(example = "Dodatan Krevet", description = "naziv dodatka") private String serviceName;
 
-    @NotNull @Positive @Schema(example = "200.50") private double price;
+    @NotNull @Positive @Schema(example = "200.50",description = "cena za dodatak") private double price;
 }
