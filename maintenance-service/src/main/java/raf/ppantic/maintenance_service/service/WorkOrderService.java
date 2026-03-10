@@ -1,0 +1,133 @@
+package raf.ppantic.maintenance_service.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import raf.ppantic.maintenance_service.dto.request.CreateWorkOrderRequest;
+import raf.ppantic.maintenance_service.dto.request.UpdateWorkOrderStatusRequest;
+import raf.ppantic.maintenance_service.dto.response.MaintenanceLogResponse;
+import raf.ppantic.maintenance_service.dto.response.WorkOrderResponse;
+import raf.ppantic.maintenance_service.entity.*;
+import raf.ppantic.maintenance_service.repository.MaintenanceLogRepository;
+import raf.ppantic.maintenance_service.repository.MaintenanceTaskRepository;
+import raf.ppantic.maintenance_service.repository.WorkOrderRepository;
+import raf.ppantic.maintenance_service.repository.WorkerRepository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class WorkOrderService {
+    private final WorkOrderRepository workOrderRepository;
+    private final WorkerRepository workerRepository;
+    private final MaintenanceTaskRepository maintenanceTaskRepository;
+    private final MaintenanceLogRepository maintenanceLogRepository;
+
+    public WorkOrderResponse createWorkOrder(CreateWorkOrderRequest request) {
+        Worker worker = workerRepository.findById(request.getWorkerId())
+                .orElseThrow(() -> new RuntimeException("Worker not found with id: " + request.getWorkerId()));
+
+        MaintenanceTask task = maintenanceTaskRepository.findById(request.getTaskId())
+                .orElseThrow(() -> new RuntimeException("Task not found with id: " + request.getTaskId()));
+
+        WorkOrder workOrder = new WorkOrder();
+        workOrder.setUnitId(request.getUnitId());
+        workOrder.setWorker(worker);
+        workOrder.setTask(task);
+        workOrder.setStatus(WorkOrderStatus.PENDING);
+        workOrder.setScheduledFor(request.getScheduledFor());
+
+        return mapToWorkOrderResponse(workOrderRepository.save(workOrder));
+    }
+
+    public WorkOrderResponse updateStatus(Long id, UpdateWorkOrderStatusRequest request) {
+        WorkOrder order = workOrderRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Work order not found with id: " + id));
+
+        validateStatusTransition(order.getStatus(), request.getStatus());
+
+        order.setStatus(request.getStatus());
+
+        if (request.getStatus() == WorkOrderStatus.COMPLETED) {
+            createMaintenanceLog(order);
+        }
+
+        return mapToWorkOrderResponse(workOrderRepository.save(order));
+    }
+
+    public List<WorkOrderResponse> filterWorkOrders(WorkOrderStatus status, Long unitId, Long workerId) {
+        if (status != null && unitId != null) {
+            return workOrderRepository.findByStatusAndUnitId(status, unitId)
+                    .stream().map(this::mapToWorkOrderResponse).toList();
+        } else if (status != null) {
+            return workOrderRepository.findByStatus(status)
+                    .stream().map(this::mapToWorkOrderResponse).toList();
+        } else if (unitId != null) {
+            return workOrderRepository.findByUnitId(unitId)
+                    .stream().map(this::mapToWorkOrderResponse).toList();
+        } else if (workerId != null) {
+            return workOrderRepository.findByWorker_Id(workerId)
+                    .stream().map(this::mapToWorkOrderResponse).toList();
+        }
+
+        return workOrderRepository.findAll()
+                .stream().map(this::mapToWorkOrderResponse).toList();
+    }
+
+    public List<MaintenanceLogResponse> getMaintenanceLogsByUnit(Long unitId) {
+        return maintenanceLogRepository.findByUnitId(unitId)
+                .stream()
+                .map(this::mapToLogResponse)
+                .toList();
+    }
+
+    // logika
+    private void validateStatusTransition(WorkOrderStatus current, WorkOrderStatus next) {
+        if (next.ordinal() <= current.ordinal()) {
+            throw new IllegalArgumentException(
+                    "Invalid status transition from " + current + " to " + next +
+                            ". Status can only move forward: PENDING → IN_PROGRESS → COMPLETED"
+            );
+        }
+    }
+
+    private void createMaintenanceLog(WorkOrder order) {
+        int duration = order.getTask().getEstimatedDurationHours();
+        String workerFullName = order.getWorker().getFirstName() + " " + order.getWorker().getLastName();
+
+        MaintenanceLog log = new MaintenanceLog();
+        log.setUnitId(order.getUnitId());
+        log.setTaskDescription(order.getTask().getTaskName() +
+                " (estimated duration: " + duration + "h)");
+        log.setWorkerName(workerFullName);
+        log.setCompletedAt(LocalDateTime.now());
+        log.setNotes("Completed via work order #" + order.getId());
+
+        maintenanceLogRepository.save(log);
+    }
+
+    // mapperi
+    private WorkOrderResponse mapToWorkOrderResponse(WorkOrder order) {
+        String workerName = order.getWorker().getFirstName() + " " + order.getWorker().getLastName();
+        return new WorkOrderResponse(
+                order.getId(),
+                order.getUnitId(),
+                workerName,
+                order.getTask().getTaskName(),
+                order.getTask().getEstimatedDurationHours(),
+                order.getStatus(),
+                order.getScheduledFor()
+        );
+    }
+
+    private MaintenanceLogResponse mapToLogResponse(MaintenanceLog log) {
+        return new MaintenanceLogResponse(
+                log.getId(),
+                log.getUnitId(),
+                log.getTaskDescription(),
+                log.getWorkerName(),
+                log.getCompletedAt(),
+                log.getNotes()
+        );
+    }
+}
