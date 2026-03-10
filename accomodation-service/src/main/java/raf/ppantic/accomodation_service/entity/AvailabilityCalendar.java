@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Entity
 @Data
@@ -28,4 +29,7 @@ public class AvailabilityCalendar {
 
     @Column(nullable = false)
     private LocalDate blockedDateEnd;
+
+    @Column
+    private String reason;
 }

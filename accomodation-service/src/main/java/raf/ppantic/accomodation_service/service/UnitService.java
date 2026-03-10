@@ -79,9 +79,10 @@ public class UnitService {
         entry.setUnit(unit);
         entry.setBlockedDateStart(request.getBlockedDateStart());
         entry.setBlockedDateEnd(request.getBlockedDateEnd());
+        entry.setReason(request.getReason());
 
         AvailabilityCalendar saved = availabilityCalendarRepository.save(entry);
-        return new AvailabilityResponse(saved.getId(), unit.getId(), saved.getBlockedDateStart(), saved.getBlockedDateEnd());
+        return new AvailabilityResponse(saved.getId(), unit.getId(), saved.getBlockedDateStart(), saved.getBlockedDateEnd(), saved.getReason());
     }
 
     public boolean isUnitAvailable(Long unitId, LocalDate startDate, LocalDate endDate) {
