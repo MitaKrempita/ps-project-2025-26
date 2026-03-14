@@ -29,7 +29,7 @@ public class Adventure {
     private AdventureCategory category;
 
     @OneToMany(mappedBy = "adventure", cascade = CascadeType.ALL)
-    private List<AdventureReview> adventureList;
+    private List<AdventureReview> adventureReviewsList;
 
     @OneToMany(mappedBy = "adventure", cascade = CascadeType.ALL)
     private List<TimeSlot> timeSlots;
