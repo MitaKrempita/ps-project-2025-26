@@ -46,6 +46,12 @@ public class BookingUseCase {
     public List<BookingModel> findAllBookingBetweenDates(Date start, Date end) {
        return bookingRepository.findAllBookingsBetweenDates(start , end);
     }
+    public Double totalPrice(Integer id)
+    {
+        double broj = bookingRepository.findById(id).map(BookingModel::getTotalPrice).orElse(0.0);
+             broj += bookingRepository.addOnItemsByBookingId(id).stream().mapToDouble(addOnItem -> addOnItem.getPrice()).sum();
+             return broj;
+    }
     public void cancelBooking(Integer bookingId) {
         bookingRepository.cancelBooking(bookingId);
     }

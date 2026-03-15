@@ -4,6 +4,7 @@ import main.domain.models.InvoiceModel;
 import main.domain.repositorys.InvoiceRepository;
 import main.interfaces.mappers.InvoiceMapper;
 import main.interfaces.persistance.InvoiceEntity;
+import main.interfaces.persistance.TaxRateEntity;
 import main.interfaces.repositories.spring.SpringInvoiceJpaRepository;
 import org.springframework.stereotype.Repository;
 

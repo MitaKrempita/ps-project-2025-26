@@ -1,5 +1,6 @@
 package infrastructure.repositories.spring;
 
+import infrastructure.persistance.AddOnItemEntity;
 import infrastructure.persistance.BookingEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -28,4 +29,7 @@ public interface SpringBookingJpaRepository extends JpaRepository<BookingEntity,
     @Modifying
     @Query("UPDATE BookingEntity  booking SET booking.status = 'CANCELED' WHERE booking.id = :id")
     public int cancelBookingById(@Param("id")Integer bookingId);
+
+    @Query("SELECT booking.addOnItems FROM BookingEntity booking where booking.id = :bookingId")
+    public List<AddOnItemEntity>  addOnItemsByBookingId(Integer bookingId);
 }

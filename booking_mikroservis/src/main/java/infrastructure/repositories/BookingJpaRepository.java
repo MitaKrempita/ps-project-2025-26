@@ -1,7 +1,9 @@
 package infrastructure.repositories;
 
+import domain.model.AddOnItemModel;
 import domain.model.BookingModel;
 import domain.repository.BookingRepository;
+import infrastructure.mapper.entity.AddOnItemMapper;
 import infrastructure.mapper.entity.BookingMapper;
 import infrastructure.repositories.spring.SpringBookingJpaRepository;
 import infrastructure.persistance.BookingEntity;
@@ -16,10 +18,13 @@ public class BookingJpaRepository implements BookingRepository {
 
     private final BookingMapper bookingmaper;
     private final SpringBookingJpaRepository springJpaRepository;
+    private final AddOnItemMapper addOnItemMapper;
+
     public BookingJpaRepository(BookingMapper bookingmaper,
-                                SpringBookingJpaRepository springbookingrepository) {
+                                SpringBookingJpaRepository springbookingrepository, AddOnItemMapper addOnItemMapper) {
         this.bookingmaper = bookingmaper;
         this.springJpaRepository = springbookingrepository;
+        this.addOnItemMapper = addOnItemMapper;
     }
     @Override
     public BookingModel save(BookingModel booking) {
@@ -74,6 +79,11 @@ public class BookingJpaRepository implements BookingRepository {
     @Override
     public boolean cancelBooking(Integer bookingId) {
        return springJpaRepository.cancelBookingById(bookingId) > 0;
+    }
+
+    @Override
+    public List<AddOnItemModel> addOnItemsByBookingId(Integer bookingId) {
+        return springJpaRepository.addOnItemsByBookingId(bookingId).stream().map(addOnItemMapper::zaModel).toList();
     }
 
 

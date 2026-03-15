@@ -2,9 +2,11 @@ package main.application.useCase;
 
 import main.application.client.BookingClient;
 import main.domain.models.InvoiceModel;
+import main.domain.models.TaxRateModel;
 import main.domain.repositorys.InvoiceRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,10 +14,12 @@ import java.util.Optional;
 public class InvoiceUseCase {
     private final InvoiceRepository invoiceRepository;
     private final BookingClient bookingClient;
+    private final TaxRateUseCase taxRateUseCase;
 
-    public InvoiceUseCase(InvoiceRepository invoiceRepository, BookingClient bookingClient) {
+    public InvoiceUseCase(InvoiceRepository invoiceRepository, BookingClient bookingClient, TaxRateUseCase taxRateUseCase) {
         this.invoiceRepository = invoiceRepository;
         this.bookingClient = bookingClient;
+        this.taxRateUseCase = taxRateUseCase;
     }
 
     public Optional<InvoiceModel> findById(Integer id) {return invoiceRepository.findById(id);}
@@ -24,18 +28,25 @@ public class InvoiceUseCase {
     public void delete(InvoiceModel invoiceModel) {invoiceRepository.delete(invoiceModel);}
 
     public InvoiceModel save(InvoiceModel invoiceModel) {
+        double bookingTotal;
       try{
-          bookingClient.findBookingById(invoiceModel.getBookingId());
+          bookingTotal = bookingClient.totalPrice(invoiceModel.getBookingId());
       }
       catch (Exception e)
       {
           throw new IllegalArgumentException("Ne postoji booking");
       }
+      invoiceModel.setSubtotal(bookingTotal); //ovo ima smisla samo ako je 1 booking == 1 invoice, sa vise mora da se promeni
+        TaxRateModel taxRateModel = taxRateUseCase.findById(invoiceModel.getTaxRateId()).orElseThrow(() -> new IllegalArgumentException("Ne postoji taxRate"));
+        double tax = taxRateModel.getPercentage();
+        if(tax>1) tax /= 100;
+      invoiceModel.setTotalAmount(bookingTotal*(1+tax)); //  -||- i ovde za 1 booking == 1 invoice
+
       return invoiceRepository.save(invoiceModel);
     }
-    public Double totalByBookingId(Integer bookingId)
+    public Double totalById(Integer id)
     {
-        return invoiceRepository.findAllByBookingId(bookingId).stream().mapToDouble(InvoiceModel::getTotalAmount).sum();
+        return invoiceRepository.findById(id).orElseThrow(()->new IllegalArgumentException("Ne postoji invoice")).getTotalAmount();
     }
 
 }

@@ -1,5 +1,6 @@
 package domain.repository;
 
+import domain.model.AddOnItemModel;
 import domain.model.BookingModel;
 
 import java.util.Date;
@@ -17,5 +18,6 @@ public interface BookingRepository {
     List<BookingModel> findAllBookingsBetweenDates(Date start, Date end);
     boolean confirmBooking(Integer bookingId);
     boolean cancelBooking(Integer bookingId);
+    List<AddOnItemModel> addOnItemsByBookingId(Integer bookingId);
 
 }

@@ -81,4 +81,9 @@ public class BookingApi {
         bookingUseCase.deleteBooking(booking.get());
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/{id}/totalprice")
+    public Double  totalPrice(@PathVariable Integer id)
+    {
+       return bookingUseCase.totalPrice(id);
+    }
 }

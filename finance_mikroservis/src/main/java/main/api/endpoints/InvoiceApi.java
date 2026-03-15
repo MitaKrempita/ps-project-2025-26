@@ -65,9 +65,9 @@ public class InvoiceApi {
         useCase.delete(model.get());
         return ResponseEntity.noContent().build();
     }
-    @GetMapping("/bookings/{bookingId}/total")
-    public ResponseEntity<Double> getTotal(@Valid @PathVariable Integer bookingId)
+    @GetMapping("/{id}/total")
+    public ResponseEntity<Double> getTotal(@PathVariable Integer id)
     {
-        return ResponseEntity.ok().body(useCase.totalByBookingId(bookingId));
+        return ResponseEntity.ok().body(useCase.totalById(id));
     }
 }

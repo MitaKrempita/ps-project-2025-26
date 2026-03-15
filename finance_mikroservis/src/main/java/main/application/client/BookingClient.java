@@ -10,4 +10,7 @@ public interface BookingClient {
 
     @GetMapping("/bookings/{id}")
     BookingDTO findBookingById(@PathVariable Integer id);
+
+    @GetMapping("/bookings/{id}/totalprice")
+    Double totalPrice(@PathVariable Integer id);
 }
