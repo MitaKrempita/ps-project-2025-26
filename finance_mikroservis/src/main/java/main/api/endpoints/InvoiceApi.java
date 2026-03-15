@@ -41,7 +41,7 @@ public class InvoiceApi {
         try {
             InvoiceModel model = mapper.zaDomen(invoiceRequestDTO);
             model.setId(null);
-            model = useCase.save(model);  // ovde će baciti exception ako booking ne postoji
+            model = useCase.save(model);
             InvoiceResponseDTO responseDTO = mapper.zaResponse(model);
             return ResponseEntity.created(URI.create("/invoices/"+model.getId())).body(responseDTO);
         } catch (IllegalArgumentException e) {
