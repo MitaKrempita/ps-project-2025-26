@@ -69,7 +69,7 @@ public class UnitService {
     // dostupnost
 
     public AvailabilityResponse blockDates(CreateAvailabilityRequest request) {
-        if (request.getBlockedDateStart().isBefore(request.getBlockedDateEnd())) {
+        if (request.getBlockedDateStart().isAfter(request.getBlockedDateEnd())) {
             throw new IllegalArgumentException("Start date must be before end date");
         }
 
