@@ -24,7 +24,7 @@ public class CreateUnitRequest {
     @Schema(description = "Unit type", example = "Hostel")
     private String unitType;
 
-    @NotBlank(message = "Base price is required")
+    @NotNull(message = "Base price is required")
     @Positive(message = "Base price must be positive")
     @Schema(description = "Base price per night", example = "100.00")
     private double basePrice;
