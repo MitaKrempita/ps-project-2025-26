@@ -1,22 +1,22 @@
 package main.application.useCase;
 
-import main.application.client.BookingClient;
+import main.application.client.service.BookingClientService;
+import main.application.exception.BookingServiceUnavailableException;
 import main.domain.models.InvoiceModel;
 import main.domain.models.TaxRateModel;
 import main.domain.repositorys.InvoiceRepository;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class InvoiceUseCase {
     private final InvoiceRepository invoiceRepository;
-    private final BookingClient bookingClient;
+    private final BookingClientService bookingClient;
     private final TaxRateUseCase taxRateUseCase;
 
-    public InvoiceUseCase(InvoiceRepository invoiceRepository, BookingClient bookingClient, TaxRateUseCase taxRateUseCase) {
+    public InvoiceUseCase(InvoiceRepository invoiceRepository, BookingClientService bookingClient, TaxRateUseCase taxRateUseCase) {
         this.invoiceRepository = invoiceRepository;
         this.bookingClient = bookingClient;
         this.taxRateUseCase = taxRateUseCase;
@@ -31,6 +31,10 @@ public class InvoiceUseCase {
         double bookingTotal;
       try{
           bookingTotal = bookingClient.totalPrice(invoiceModel.getBookingId());
+      }
+      catch (BookingServiceUnavailableException e)
+      {
+                throw e;
       }
       catch (Exception e)
       {
