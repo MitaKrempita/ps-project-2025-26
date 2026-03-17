@@ -15,16 +15,24 @@ public class TransactionUseCase {
     private final TransactionRepository repository;
     private final PaymentMethodUseCase paymentMethodUseCase;
     private final PaymentStrategyFactory paymentStrategyFactory;
-    public TransactionUseCase(TransactionRepository repository, PaymentMethodUseCase paymentMethodUseCase, PaymentStrategyFactory paymentStrategyFactory) {
+    private final InvoiceUseCase invoiceUseCase;
+    public TransactionUseCase(TransactionRepository repository, PaymentMethodUseCase paymentMethodUseCase, PaymentStrategyFactory paymentStrategyFactory, InvoiceUseCase invoiceUseCase) {
         this.repository = repository;
         this.paymentMethodUseCase = paymentMethodUseCase;
         this.paymentStrategyFactory = paymentStrategyFactory;
+        this.invoiceUseCase = invoiceUseCase;
     }
     public TransactionModel save(TransactionModel transactionModel) {
         PaymentMethodModel model = paymentMethodUseCase.findById(transactionModel.getPaymentMethodId())
                         .orElseThrow(() -> new IllegalArgumentException("Invalid payment method"));
+        if(!model.getActive())
+            throw new IllegalArgumentException("Payment method is not active");
         PaymentStrategy paymentStrategy = paymentStrategyFactory.create(model.getMethodName());
         paymentStrategy.processPayment(transactionModel);
+       var summary = invoiceUseCase.findPaymentSummaryByInvoiceId(transactionModel.getInvoiceId())
+        .orElseThrow(() -> new IllegalArgumentException("Invalid invoice"));
+        if(summary.getRemainingAmount() < transactionModel.getAmount())
+            throw new IllegalArgumentException("Transaction amount exceeds remaining invoice amount");
         return repository.save(transactionModel);
     }
     public List<TransactionModel> findAll() {

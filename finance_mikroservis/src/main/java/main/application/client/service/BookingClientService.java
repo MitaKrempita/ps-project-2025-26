@@ -8,6 +8,7 @@ import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import main.application.client.BookingClient;
 import main.application.client.dto.BookingDTO;
+import main.application.client.dto.BookingFinancialSummaryDTO;
 import main.application.exception.BookingServiceUnavailableException;
 
 @Service
@@ -42,5 +43,14 @@ public class BookingClientService {
         throw new BookingServiceUnavailableException("Booking service is currently unavailable. Please try again later.");
     }
 
+    @CircuitBreaker(name = "bookingService", fallbackMethod = "fallbackFindFinancialSummaryById")
+    @Retry(name = "bookingService")
+    public BookingFinancialSummaryDTO findFinancialSummaryById(Integer id) {
+        return bookingClient.findFinancialSummaryById(id);
+    }
 
+    public BookingFinancialSummaryDTO fallbackFindFinancialSummaryById(Integer id, Throwable throwable) {
+        logger.error("Error occurred while fetching financial summary for booking ID: {}", id, throwable);
+        throw new BookingServiceUnavailableException("Booking service is currently unavailable. Please try again later.");
+    }
 }

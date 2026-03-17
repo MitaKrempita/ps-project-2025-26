@@ -3,10 +3,12 @@ package api.endpoints;
 import application.useCase.AddOnItemUseCase;
 import jakarta.validation.Valid;
 import api.DTO.request.BookingRequestDTO;
+import api.DTO.response.BookingFinancialSummaryResponseDTO;
 import api.DTO.response.BookingResponseDTO;
 import application.useCase.BookingUseCase;
 import domain.model.BookingModel;
 import api.DTO.request.mapper.BookingMapperRequest;
+import api.DTO.response.mapper.BookingFinancialSummaryMapperResponse;
 import api.DTO.response.mapper.BookingMapperResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,7 @@ import java.util.Optional;
 public class BookingApi {
     @Autowired private BookingMapperRequest bookingMapperRequest;
     @Autowired private BookingMapperResponse bookingMapperResponse;
+    @Autowired private BookingFinancialSummaryMapperResponse bookingFinancialSummaryMapperResponse;
     @Autowired
     private BookingUseCase bookingUseCase;
     @Autowired private AddOnItemUseCase addOnItemUseCase;
@@ -85,5 +88,13 @@ public class BookingApi {
     public Double  totalPrice(@PathVariable Integer id)
     {
        return bookingUseCase.totalPrice(id);
+    }
+    @GetMapping("/{id}/financial-summary")
+    public ResponseEntity<BookingFinancialSummaryResponseDTO> getFinancialSummary(@PathVariable Integer id)
+    {
+        return bookingUseCase.findFinancialSummaryByBookingId(id)
+                .map(bookingFinancialSummaryMapperResponse::zaResponse)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 }

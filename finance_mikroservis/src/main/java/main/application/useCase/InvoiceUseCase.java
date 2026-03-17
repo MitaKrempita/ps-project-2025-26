@@ -1,10 +1,13 @@
 package main.application.useCase;
 
+import main.application.client.dto.BookingFinancialSummaryDTO;
 import main.application.client.service.BookingClientService;
 import main.application.exception.BookingServiceUnavailableException;
 import main.domain.models.InvoiceModel;
 import main.domain.models.TaxRateModel;
 import main.domain.repositorys.InvoiceRepository;
+import main.interfaces.projection.InvoicePaymentSummaryProjection;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,17 +32,22 @@ public class InvoiceUseCase {
 
     public InvoiceModel save(InvoiceModel invoiceModel) {
         double bookingTotal;
-      try{
-          bookingTotal = bookingClient.totalPrice(invoiceModel.getBookingId());
-      }
-      catch (BookingServiceUnavailableException e)
-      {
-                throw e;
-      }
-      catch (Exception e)
-      {
-          throw new IllegalArgumentException("Ne postoji booking");
-      }
+        try{
+            BookingFinancialSummaryDTO summary = bookingClient.findFinancialSummaryById(invoiceModel.getBookingId());
+            if(!summary.getStatus().equalsIgnoreCase("CONFIRMED"))
+            {
+                throw new IllegalArgumentException("Booking nije potvrđen, ne može se napraviti invoice");
+            }
+            bookingTotal = summary.getFinalBookingTotal();
+        }
+        catch (BookingServiceUnavailableException e)
+        {
+            throw e;
+        }
+        catch (Exception e)
+        {
+            throw new IllegalArgumentException("Ne postoji booking");
+        }
       invoiceModel.setSubtotal(bookingTotal); //ovo ima smisla samo ako je 1 booking == 1 invoice, sa vise mora da se promeni
         TaxRateModel taxRateModel = taxRateUseCase.findById(invoiceModel.getTaxRateId()).orElseThrow(() -> new IllegalArgumentException("Ne postoji taxRate"));
         double tax = taxRateModel.getPercentage();
@@ -51,6 +59,9 @@ public class InvoiceUseCase {
     public Double totalById(Integer id)
     {
         return invoiceRepository.findById(id).orElseThrow(()->new IllegalArgumentException("Ne postoji invoice")).getTotalAmount();
+    }
+    public Optional<InvoicePaymentSummaryProjection> findPaymentSummaryByInvoiceId(Integer invoiceId) {
+        return invoiceRepository.findPaymentSummaryByInvoiceId(invoiceId);
     }
 
 }

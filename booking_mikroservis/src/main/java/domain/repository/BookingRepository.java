@@ -1,6 +1,7 @@
 package domain.repository;
 
 import domain.model.AddOnItemModel;
+import domain.model.BookingFinancialSummaryModel;
 import domain.model.BookingModel;
 
 import java.util.Date;
@@ -19,5 +20,6 @@ public interface BookingRepository {
     boolean confirmBooking(Integer bookingId);
     boolean cancelBooking(Integer bookingId);
     List<AddOnItemModel> addOnItemsByBookingId(Integer bookingId);
+    Optional<BookingFinancialSummaryModel> findFinancialSummaryByBookingId(Integer bookingId);
 
 }

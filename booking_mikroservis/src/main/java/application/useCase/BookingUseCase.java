@@ -1,5 +1,6 @@
 package application.useCase;
 
+import domain.model.BookingFinancialSummaryModel;
 import domain.model.BookingModel;
 import domain.repository.BookingRepository;
 import org.springframework.stereotype.Service;
@@ -57,5 +58,8 @@ public class BookingUseCase {
     }
     public void confirmBooking(Integer bookingId) {
         bookingRepository.confirmBooking(bookingId);
+    }
+    public Optional<BookingFinancialSummaryModel> findFinancialSummaryByBookingId(Integer id) {
+        return bookingRepository.findFinancialSummaryByBookingId(id);
     }
 }

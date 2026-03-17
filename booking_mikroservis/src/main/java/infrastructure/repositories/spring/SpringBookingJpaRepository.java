@@ -2,6 +2,7 @@ package infrastructure.repositories.spring;
 
 import infrastructure.persistance.AddOnItemEntity;
 import infrastructure.persistance.BookingEntity;
+import infrastructure.projection.BookingFinancialSummaryProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -32,4 +33,19 @@ public interface SpringBookingJpaRepository extends JpaRepository<BookingEntity,
 
     @Query("SELECT booking.addOnItems FROM BookingEntity booking where booking.id = :bookingId")
     public List<AddOnItemEntity>  addOnItemsByBookingId(Integer bookingId);
+
+    @Query("""
+            SELECT booking.id as bookingId,
+                   booking.guestId as guestId,
+                   booking.policyId as policyId,
+                   booking.status as status,
+                   booking.totalPrice as basePrice,
+                   COALESCE(SUM(addOnItem.price), 0) as addOnTotal,
+                   booking.totalPrice + COALESCE(SUM(addOnItem.price), 0) as finalBookingTotal
+            FROM BookingEntity booking
+            LEFT JOIN booking.addOnItems addOnItem
+            WHERE booking.id = :bookingId
+            GROUP BY booking.id, booking.guestId, booking.policyId, booking.status, booking.totalPrice
+            """)
+    BookingFinancialSummaryProjection findFinancialSummaryByBookingId(@Param("bookingId") Integer bookingId);
 }

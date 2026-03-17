@@ -8,8 +8,9 @@ arhitektura koriscena u mikroservisu:
 -interfaces: za mapiranje biznis logike u funkcionalnu, nalaze se entiteti, repozitorijumi mapperi
 
 projekat slusa na portu 8081 localhost (127.x.x.x)
-swagger url :http://localhost:8081/swagger-ui/index.html
-h2 url: http://localhost:8081/h2-console 
+swagger url : http://localhost:8081/swagger-ui/index.html
+h2 url: http://localhost:8081/h2-console
+actuator : http://localhost:8081/actuator
 datasource url: jdbc:h2:mem:financedb
 username: 6
 lozinka: 9

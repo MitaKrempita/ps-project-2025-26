@@ -1,9 +1,11 @@
 package infrastructure.repositories;
 
 import domain.model.AddOnItemModel;
+import domain.model.BookingFinancialSummaryModel;
 import domain.model.BookingModel;
 import domain.repository.BookingRepository;
 import infrastructure.mapper.entity.AddOnItemMapper;
+import infrastructure.mapper.entity.BookingFinancialSummaryMapper;
 import infrastructure.mapper.entity.BookingMapper;
 import infrastructure.repositories.spring.SpringBookingJpaRepository;
 import infrastructure.persistance.BookingEntity;
@@ -19,12 +21,15 @@ public class BookingJpaRepository implements BookingRepository {
     private final BookingMapper bookingmaper;
     private final SpringBookingJpaRepository springJpaRepository;
     private final AddOnItemMapper addOnItemMapper;
+    private final BookingFinancialSummaryMapper bookingFinancialSummaryMapper;
 
     public BookingJpaRepository(BookingMapper bookingmaper,
-                                SpringBookingJpaRepository springbookingrepository, AddOnItemMapper addOnItemMapper) {
+                                SpringBookingJpaRepository springbookingrepository, AddOnItemMapper addOnItemMapper,
+                                BookingFinancialSummaryMapper bookingFinancialSummaryMapper) {
         this.bookingmaper = bookingmaper;
         this.springJpaRepository = springbookingrepository;
         this.addOnItemMapper = addOnItemMapper;
+        this.bookingFinancialSummaryMapper = bookingFinancialSummaryMapper;
     }
     @Override
     public BookingModel save(BookingModel booking) {
@@ -84,6 +89,12 @@ public class BookingJpaRepository implements BookingRepository {
     @Override
     public List<AddOnItemModel> addOnItemsByBookingId(Integer bookingId) {
         return springJpaRepository.addOnItemsByBookingId(bookingId).stream().map(addOnItemMapper::zaModel).toList();
+    }
+
+    @Override
+    public Optional<BookingFinancialSummaryModel> findFinancialSummaryByBookingId(Integer bookingId) {
+        return Optional.ofNullable(springJpaRepository.findFinancialSummaryByBookingId(bookingId))
+                .map(bookingFinancialSummaryMapper::zaDomen);
     }
 
 

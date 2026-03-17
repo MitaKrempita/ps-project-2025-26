@@ -8,5 +8,7 @@ INSERT INTO tax_rates(tax_name,percentage) VALUES
         ('Mastercard',3),
         ('Evropska Unija',10);
 INSERT INTO payment_methods(method_name,is_active) VALUES
-        ('Cekovi',TRUE),
-        ('Kesh',FALSE);
+    ('cash', TRUE),
+    ('card', TRUE),
+    ('wire', TRUE),
+    ('crypto', TRUE);

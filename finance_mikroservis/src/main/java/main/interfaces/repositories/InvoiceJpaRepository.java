@@ -4,7 +4,7 @@ import main.domain.models.InvoiceModel;
 import main.domain.repositorys.InvoiceRepository;
 import main.interfaces.mappers.InvoiceMapper;
 import main.interfaces.persistance.InvoiceEntity;
-import main.interfaces.persistance.TaxRateEntity;
+import main.interfaces.projection.InvoicePaymentSummaryProjection;
 import main.interfaces.repositories.spring.SpringInvoiceJpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -58,6 +58,11 @@ public class InvoiceJpaRepository implements InvoiceRepository {
     @Override
     public List<InvoiceModel> findAllByBookingId(Integer bookingId) {
         return repository.findAllByBookingId(bookingId).stream().map(mapper::zaDomen).toList();
+    }
+
+    @Override
+    public Optional<InvoicePaymentSummaryProjection> findPaymentSummaryByInvoiceId(Integer invoiceId) {
+        return repository.findPaymentSummaryByInvoiceId(invoiceId);
     }
 
 }

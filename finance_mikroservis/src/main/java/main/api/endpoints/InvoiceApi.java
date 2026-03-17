@@ -3,9 +3,12 @@ package main.api.endpoints;
 import jakarta.validation.Valid;
 import main.api.DTO.mapper.InvoiceDTOMapper;
 import main.api.DTO.request.InvoiceRequestDTO;
+import main.api.DTO.response.InvoicePaymentSummaryResponseDTO;
 import main.api.DTO.response.InvoiceResponseDTO;
 import main.application.useCase.InvoiceUseCase;
 import main.domain.models.InvoiceModel;
+import main.interfaces.projection.InvoicePaymentSummaryProjection;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,15 +41,11 @@ public class InvoiceApi {
     }
     @PostMapping
     public ResponseEntity<InvoiceResponseDTO> save(@RequestBody InvoiceRequestDTO invoiceRequestDTO) {
-        try {
             InvoiceModel model = mapper.zaDomen(invoiceRequestDTO);
             model.setId(null);
             model = useCase.save(model);
             InvoiceResponseDTO responseDTO = mapper.zaResponse(model);
             return ResponseEntity.created(URI.create("/invoices/"+model.getId())).body(responseDTO);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
     }
     @PutMapping("/{id}")
     public ResponseEntity<InvoiceResponseDTO> update(@PathVariable Integer id, @RequestBody InvoiceRequestDTO invoiceRequestDTO) {
@@ -69,5 +68,11 @@ public class InvoiceApi {
     public ResponseEntity<Double> getTotal(@PathVariable Integer id)
     {
         return ResponseEntity.ok().body(useCase.totalById(id));
+    }
+    @GetMapping("/{id}/transaction-summary")
+    public ResponseEntity<InvoicePaymentSummaryResponseDTO> getTransactionSummary(@PathVariable Integer id)
+    {
+        Optional<InvoicePaymentSummaryProjection> summary = useCase.findPaymentSummaryByInvoiceId(id);
+        return summary.map(mapper::zaResponse).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 }
