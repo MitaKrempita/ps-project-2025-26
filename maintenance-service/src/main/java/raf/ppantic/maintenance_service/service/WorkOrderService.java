@@ -81,6 +81,19 @@ public class WorkOrderService {
                 .toList();
     }
 
+    public WorkOrderResponse getWorkOrderById(Long id) {
+        WorkOrder order = workOrderRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("WorkOrder not found with id: " + id));
+        return mapToWorkOrderResponse(order);
+    }
+
+    public void deleteWorkOrder(Long id) {
+        if (!workOrderRepository.existsById(id)) {
+            throw new RuntimeException("WorkOrder not found with id: " + id);
+        }
+        workOrderRepository.deleteById(id);
+    }
+
     // logika
     private void validateStatusTransition(WorkOrderStatus current, WorkOrderStatus next) {
         if (next.ordinal() <= current.ordinal()) {

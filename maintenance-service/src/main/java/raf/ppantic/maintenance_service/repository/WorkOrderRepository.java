@@ -13,4 +13,5 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long> {
     List<WorkOrder> findByUnitId(Long unitId);
     List<WorkOrder> findByWorker_Id(Long workerId);
     List<WorkOrder> findByStatusAndUnitId(WorkOrderStatus status, Long unitId);
+    boolean existsByTaskId(Long taskId);
 }

@@ -9,6 +9,7 @@ import org.apache.catalina.User;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "work_orders")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

@@ -9,6 +9,7 @@ import raf.ppantic.maintenance_service.dto.response.WorkerResponse;
 import raf.ppantic.maintenance_service.entity.MaintenanceTask;
 import raf.ppantic.maintenance_service.entity.Worker;
 import raf.ppantic.maintenance_service.repository.MaintenanceTaskRepository;
+import raf.ppantic.maintenance_service.repository.WorkOrderRepository;
 import raf.ppantic.maintenance_service.repository.WorkerRepository;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.List;
 public class WorkerService {
     private final WorkerRepository workerRepository;
     private final MaintenanceTaskRepository taskRepository;
+    private final WorkOrderRepository workOrderRepository;
 
     // worker metode
     public WorkerResponse createWorker(CreateWorkerRequest request) {
@@ -68,6 +70,40 @@ public class WorkerService {
                 .stream()
                 .map(this::mapToTaskResponse)
                 .toList();
+    }
+
+    public WorkerResponse updateWorker(Long id, CreateWorkerRequest request) {
+        Worker worker = workerRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Worker not found with id: " + id));
+        worker.setFirstName(request.getFirstName());
+        worker.setLastName(request.getLastName());
+        worker.setSpecialty(request.getSpecialty());
+        return mapToWorkerResponse(workerRepository.save(worker));
+    }
+
+    public MaintenanceTaskResponse getTaskById(Long id) {
+        MaintenanceTask task = taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found with id: " + id));
+        return mapToTaskResponse(task);
+    }
+
+    public MaintenanceTaskResponse updateTask(Long id, CreateMaintenanceTaskRequest request) {
+        MaintenanceTask task = taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found with id: " + id));
+        task.setTaskName(request.getTaskName());
+        task.setEstimatedDurationHours(request.getEstimatedDurationHours());
+        return mapToTaskResponse(taskRepository.save(task));
+    }
+
+    public void deleteTask(Long id) {
+        if (!taskRepository.existsById(id)) {
+            throw new RuntimeException("Task not found with id: " + id);
+        }
+        if (workOrderRepository.existsByTaskId(id)) {
+            throw new IllegalStateException("Cannot delete task: it is still referenced by existing work orders");
+        }
+
+        taskRepository.deleteById(id);
     }
 
     // mapperi

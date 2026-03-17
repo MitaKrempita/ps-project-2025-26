@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import raf.ppantic.accomodation_service.dto.request.CreateAddressRequest;
 import raf.ppantic.accomodation_service.dto.request.CreateAvailabilityRequest;
 import raf.ppantic.accomodation_service.dto.request.CreateUnitRequest;
+import raf.ppantic.accomodation_service.dto.request.UpdateUnitRequest;
 import raf.ppantic.accomodation_service.dto.response.*;
 import raf.ppantic.accomodation_service.entity.*;
 import raf.ppantic.accomodation_service.repository.*;
@@ -125,6 +126,42 @@ public class UnitService {
                 facilitiesExtraCost,
                 totalPrice
         );
+    }
+
+    public UnitResponse updateUnit(Long id, UpdateUnitRequest request) {
+        Unit unit = unitRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Unit not found with id: " + id));
+
+        Address address = addressRepository.findById(request.getAddressId())
+                .orElseThrow(() -> new RuntimeException("Address not found with id: " + request.getAddressId()));
+
+        List<Facility> facilities = facilityRepository.findAllById(request.getFacilityIds());
+
+        unit.setName(request.getName());
+        unit.setUnitType(request.getUnitType());
+        unit.setBasePrice(request.getBasePrice());
+        unit.setAddress(address);
+        unit.setFacilities(facilities);
+
+        return mapToUnitResponse(unitRepository.save(unit));
+    }
+
+    public AddressResponse updateAddress(Long id, CreateAddressRequest request) {
+        Address address = addressRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Address not found with id: " + id));
+
+        address.setCity(request.getCity());
+        address.setZipCode(request.getZipCode());
+        address.setStreetAddress(request.getStreetAddress());
+
+        return mapToAddressResponse(addressRepository.save(address));
+    }
+
+    public void deleteAddress(Long id) {
+        if (!addressRepository.existsById(id)) {
+            throw new RuntimeException("Address not found with id: " + id);
+        }
+        addressRepository.deleteById(id);
     }
 
     // adresa

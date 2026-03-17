@@ -1,5 +1,6 @@
 package raf.ppantic.accomodation_service.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,16 +25,19 @@ public class UnitController {
 
     private final UnitService unitService;
 
+    @Operation(summary = "Create a new unit")
     @PostMapping
     public ResponseEntity<UnitResponse> createUnit(@Valid @RequestBody CreateUnitRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(unitService.createUnit(request));
     }
 
+    @Operation(summary = "Get unit by ID")
     @GetMapping("/{id}")
     public ResponseEntity<UnitResponse> getUnitById(@PathVariable Long id) {
         return ResponseEntity.ok(unitService.getUnitById(id));
     }
 
+    @Operation(summary = "Search units by city or type")
     @GetMapping
     public ResponseEntity<List<UnitResponse>> filterUnits(
             @RequestParam(required = false) String city,
@@ -41,12 +45,14 @@ public class UnitController {
         return ResponseEntity.ok(unitService.filterUnits(city, unitType));
     }
 
+    @Operation(summary = "Delete a unit by ID")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUnit(@PathVariable Long id) {
         unitService.deleteUnit(id);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Set units unavailable during a timeframe")
     @PostMapping("/{id}/availability")
     public ResponseEntity<AvailabilityResponse> blockDates(
             @PathVariable Long id,
@@ -54,6 +60,7 @@ public class UnitController {
         return ResponseEntity.status(HttpStatus.CREATED).body(unitService.blockDates(request));
     }
 
+    @Operation(summary = "Check if unit is available for a timeframe")
     @GetMapping("/{id}/availability")
     public ResponseEntity<Boolean> checkAvailability(
             @PathVariable Long id,
@@ -62,6 +69,7 @@ public class UnitController {
         return ResponseEntity.ok(unitService.isUnitAvailable(id, startDate, endDate));
     }
 
+    @Operation(summary = "Calculate the price of a stay")
     @GetMapping("/{id}/price")
     public ResponseEntity<PriceCalculationResponse> calculatePrice(
             @PathVariable Long id,
@@ -70,8 +78,24 @@ public class UnitController {
         return ResponseEntity.ok(unitService.calculatePrice(id, startDate, endDate));
     }
 
+    @Operation(summary = "Create an address")
     @PostMapping("/addresses")
     public ResponseEntity<AddressResponse> createAddress(@Valid @RequestBody CreateAddressRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(unitService.createAddress(request));
+    }
+
+    @Operation(summary = "Update an existing address")
+    @PutMapping("/addresses/{id}")
+    public ResponseEntity<AddressResponse> updateAddress(
+            @PathVariable Long id,
+            @Valid @RequestBody CreateAddressRequest request) {
+        return ResponseEntity.ok(unitService.updateAddress(id, request));
+    }
+
+    @Operation(summary = "Delete an address by ID")
+    @DeleteMapping("/addresses/{id}")
+    public ResponseEntity<Void> deleteAddress(@PathVariable Long id) {
+        unitService.deleteAddress(id);
+        return ResponseEntity.noContent().build();
     }
 }

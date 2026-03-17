@@ -65,6 +65,52 @@ public class FacilityService {
                 .map(this::mapToPriceTierResponse)
                 .toList();
     }
+
+    public FacilityResponse updateFacility(Long id, CreateFacilityRequest request) {
+        Facility facility = facilityRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Facility not found with id: " + id));
+
+        facility.setName(request.getName());
+        facility.setExtraCost(request.getExtraCost());
+
+        return mapToFacilityResponse(facilityRepository.save(facility));
+    }
+
+    public void deleteFacility(Long id) {
+        if (!facilityRepository.existsById(id)) {
+            throw new RuntimeException("Facility not found with id: " + id);
+        }
+        facilityRepository.deleteById(id);
+    }
+
+    public PriceTierResponse updatePriceTier(Long id, CreatePriceTierRequest request) {
+        if (request.getStartDate().isAfter(request.getEndDate())) {
+            throw new IllegalArgumentException("Start date must be before end date");
+        }
+
+        PriceTier tier = priceTierRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("PriceTier not found with id: " + id));
+
+        Unit unit = unitRepository.findById(request.getUnitId())
+                .orElseThrow(() -> new RuntimeException("Unit not found with id: " + request.getUnitId()));
+
+        tier.setUnit(unit);
+        tier.setName(request.getName());
+        tier.setMultiplier(request.getMultiplier());
+        tier.setStartDate(request.getStartDate());
+        tier.setEndDate(request.getEndDate());
+
+        return mapToPriceTierResponse(priceTierRepository.save(tier));
+    }
+
+    public void deletePriceTier(Long id) {
+        if (!priceTierRepository.existsById(id)) {
+            throw new RuntimeException("PriceTier not found with id: " + id);
+        }
+        priceTierRepository.deleteById(id);
+    }
+
+
     // mapperi
     private FacilityResponse mapToFacilityResponse(Facility facility) {
         return new FacilityResponse(
