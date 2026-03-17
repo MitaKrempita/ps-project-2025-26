@@ -1,6 +1,8 @@
 package main.application.useCase;
 
-import main.api.DTO.mapper.TransactionDTOMapper;
+import main.application.payment.factory.PaymentStrategyFactory;
+import main.application.payment.strategy.PaymentStrategy;
+import main.domain.models.PaymentMethodModel;
 import main.domain.models.TransactionModel;
 import main.domain.repositorys.TransactionRepository;
 import org.springframework.stereotype.Service;
@@ -11,10 +13,18 @@ import java.util.Optional;
 @Service
 public class TransactionUseCase {
     private final TransactionRepository repository;
-    public TransactionUseCase(TransactionRepository repository) {
+    private final PaymentMethodUseCase paymentMethodUseCase;
+    private final PaymentStrategyFactory paymentStrategyFactory;
+    public TransactionUseCase(TransactionRepository repository, PaymentMethodUseCase paymentMethodUseCase, PaymentStrategyFactory paymentStrategyFactory) {
         this.repository = repository;
+        this.paymentMethodUseCase = paymentMethodUseCase;
+        this.paymentStrategyFactory = paymentStrategyFactory;
     }
     public TransactionModel save(TransactionModel transactionModel) {
+        PaymentMethodModel model = paymentMethodUseCase.findById(transactionModel.getPaymentMethodId())
+                        .orElseThrow(() -> new IllegalArgumentException("Invalid payment method"));
+        PaymentStrategy paymentStrategy = paymentStrategyFactory.create(model.getMethodName());
+        paymentStrategy.processPayment(transactionModel);
         return repository.save(transactionModel);
     }
     public List<TransactionModel> findAll() {
