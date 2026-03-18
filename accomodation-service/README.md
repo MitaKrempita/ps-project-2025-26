@@ -50,17 +50,23 @@ http://localhost:8081/swagger-ui/index.html
 ```
 
 ## API Endpointi
-| Metoda | Endpoint | Opis                                             |
-|--------|----------|--------------------------------------------------|
-| POST   | /units/addresses | Dodaje novu adresu                               |
-| POST   | /units | Dodaje novu smeštajnu jedinicu                   |
-| GET    | /units | Vraća sve smeštaje, uz filter po gradu ili vrsti |
-| GET    | /units/{id} | Vraća smeštaj po ID                              |
-| DELETE | /units/{id} | Briše smeštaj po ID                              |
-| POST   | /units/{id}/availability | Blokira datume za smeštaj                        |
-| GET    | /units/{id}/availability | Proverava dostupnost smeštaja za datume          |
-| GET    | /units/{id}/price | Računa cenu rezervacije po datumu                |
-| POST   | /facilities | Dodaje novi sadržaj                              |
-| GET    | /facilities | Vraća sve sadržaje                               |
-| POST   | /facilities/price-tiers | Dodaje cenovnik za smeštaj                       |
+| Metoda | Endpoint                         | Opis                                             |
+|--------|----------------------------------|--------------------------------------------------|
+| POST   | /units/addresses                 | Dodaje novu adresu                               |
+| POST   | /units                           | Dodaje novu smeštajnu jedinicu                   |
+| GET    | /units                           | Vraća sve smeštaje, uz filter po gradu ili vrsti |
+| GET    | /units/{id}                      | Vraća smeštaj po ID                              |
+| DELETE | /units/{id}                      | Briše smeštaj po ID                              |
+| POST   | /units/{id}/availability         | Blokira datume za smeštaj                        |
+| GET    | /units/{id}/availability         | Proverava dostupnost smeštaja za datume          |
+| GET    | /units/{id}/price                | Računa cenu rezervacije po datumu                |
+| POST   | /facilities                      | Dodaje novi sadržaj                              |
+| GET    | /facilities                      | Vraća sve sadržaje                               |
+| POST   | /facilities/price-tiers          | Dodaje cenovnik za smeštaj                       |
 | GET    | /facilities/price-tiers/{unitId} | Vraća sve cenovnike za smeštaj                   |
+| POST   | /addresses                       | Dodaje novu adresu                               |
+| PUT    | /addresses/{id}                  | Updatuje postojeću adresu                        |
+| DELETE | /addresses/{id}                  | Briše postojeću adresu                           |
+| DELETE | /price-tiers/{id}                | Briše postojeći cenovnik                         |
+
+

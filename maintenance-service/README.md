@@ -47,15 +47,23 @@ http://localhost:8082/swagger-ui/index.html
 ```
 
 ## API Endpointi
-| Metoda | Endpoint | Opis                                               |
-|--------|----------|----------------------------------------------------|
-| POST   | /workers | Kreira novog radnika                               |
-| GET    | /workers | Vraća sve radnike uz filter po specijalizaciji     |
-| GET    | /workers/{id} | Vraća radnika po ID                                |
-| DELETE | /workers/{id} | Briše radnika                                      |
-| POST   | /workers/tasks | Kreira radni zadatak                               |
-| GET    | /workers/tasks | Vraća sve radne zadatke                            |
-| POST   | /work-orders | Kreira novi radni nalog                            |
-| PATCH  | /work-orders/{id}/status | Menja status radnog naloga                         |
-| GET    | /work-orders | Filtrira radne naloge statusu, unitId ili workerId |
+| Metoda | Endpoint                         | Opis                                               |
+|--------|----------------------------------|----------------------------------------------------|
+| POST   | /workers                         | Kreira novog radnika                               |
+| GET    | /workers                         | Vraća sve radnike uz filter po specijalizaciji     |
+| GET    | /workers/{id}                    | Vraća radnika po ID                                |
+| DELETE | /workers/{id}                    | Briše radnika                                      |
+| POST   | /workers/tasks                   | Kreira radni zadatak                               |
+| GET    | /workers/tasks                   | Vraća sve radne zadatke                            |
+| POST   | /work-orders                     | Kreira novi radni nalog                            |
+| PATCH  | /work-orders/{id}/status         | Menja status radnog naloga                         |
+| GET    | /work-orders                     | Filtrira radne naloge statusu, unitId ili workerId |
 | GET    | /work-orders/units/{unitId}/logs | Vraća istoriju održavanja na određenom smeštaju    |
+| GET    | /work-orders/{id}                | Vraća radni nalog po ID                            |
+| GET    | /work-orders/{id}                | Briše radni nalog po ID                            |
+| PUT    | /workers/{id}                    | Updatuje postojećeg radnika                        |
+| GET    | /tasks/{id}                      | Vraća task po ID                                   |
+| PUT    | /tasks/{id}                      | Updatuje izabrani task                             |
+| DELETE | /tasks/{id}                      | Briše task                                         |
+
+
