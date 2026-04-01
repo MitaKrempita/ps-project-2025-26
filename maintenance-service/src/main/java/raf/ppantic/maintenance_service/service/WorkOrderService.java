@@ -1,5 +1,6 @@
 package raf.ppantic.maintenance_service.service;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import raf.ppantic.maintenance_service.dto.request.CreateWorkOrderRequest;
@@ -24,11 +25,15 @@ public class WorkOrderService {
     private final MaintenanceLogRepository maintenanceLogRepository;
 
     public WorkOrderResponse createWorkOrder(CreateWorkOrderRequest request) {
+        validateTaskExists(request.getTaskId());
+
         Worker worker = workerRepository.findById(request.getWorkerId())
                 .orElseThrow(() -> new RuntimeException("Worker not found with id: " + request.getWorkerId()));
 
         MaintenanceTask task = maintenanceTaskRepository.findById(request.getTaskId())
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + request.getTaskId()));
+
+        validateWorkerAvailability(request.getWorkerId(), request.getScheduledFor());
 
         WorkOrder workOrder = new WorkOrder();
         workOrder.setUnitId(request.getUnitId());
@@ -95,14 +100,6 @@ public class WorkOrderService {
     }
 
     // logika
-    private void validateStatusTransition(WorkOrderStatus current, WorkOrderStatus next) {
-        if (next.ordinal() <= current.ordinal()) {
-            throw new IllegalArgumentException(
-                    "Invalid status transition from " + current + " to " + next +
-                            ". Status can only move forward: PENDING → IN_PROGRESS → COMPLETED"
-            );
-        }
-    }
 
     private void createMaintenanceLog(WorkOrder order) {
         int duration = order.getTask().getEstimatedDurationHours();
@@ -118,6 +115,39 @@ public class WorkOrderService {
 
         maintenanceLogRepository.save(log);
     }
+
+    // validacije
+
+    private void validateStatusTransition(WorkOrderStatus current, WorkOrderStatus next) {
+        if (next.ordinal() <= current.ordinal()) {
+            throw new IllegalArgumentException(
+                    "Invalid status transition from " + current + " to " + next +
+                            ". Status can only move forward: PENDING → IN_PROGRESS → COMPLETED"
+            );
+        }
+    }
+
+    public void validateWorkerAvailability(Long workerId, LocalDateTime scheduledFor) {
+        List<WorkOrder> existing = workOrderRepository.findByWorker_Id(workerId);
+        boolean conflict = existing.stream()
+                .anyMatch(wo -> wo.getStatus() != WorkOrderStatus.COMPLETED
+                && wo.getScheduledFor().equals(scheduledFor));
+        if (conflict) {
+            throw new IllegalStateException(
+                    "Worker " + workerId + " already has an order scheduled at " + scheduledFor
+            );
+        }
+    }
+
+    public void validateTaskExists(Long taskId) {
+        boolean exists = workOrderRepository.existsById(taskId);
+        if (!exists) {
+            throw new EntityNotFoundException(
+                    "Maintenance task with ID " + taskId + " does not exist"
+            );
+        }
+    }
+
 
     // mapperi
     private WorkOrderResponse mapToWorkOrderResponse(WorkOrder order) {
