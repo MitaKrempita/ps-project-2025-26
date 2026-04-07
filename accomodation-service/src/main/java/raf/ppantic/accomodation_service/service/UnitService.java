@@ -2,13 +2,15 @@ package raf.ppantic.accomodation_service.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import raf.ppantic.accomodation_service.dto.request.CreateAddressRequest;
-import raf.ppantic.accomodation_service.dto.request.CreateAvailabilityRequest;
-import raf.ppantic.accomodation_service.dto.request.CreateUnitRequest;
-import raf.ppantic.accomodation_service.dto.request.UpdateUnitRequest;
+import raf.ppantic.accomodation_service.dto.request.*;
 import raf.ppantic.accomodation_service.dto.response.*;
 import raf.ppantic.accomodation_service.entity.*;
+import raf.ppantic.accomodation_service.factory.AccomodationUnit;
+import raf.ppantic.accomodation_service.factory.AccomodationUnitFactory;
 import raf.ppantic.accomodation_service.repository.*;
+import raf.ppantic.accomodation_service.strategy.PricingStrategy;
+import raf.ppantic.accomodation_service.strategy.PricingStrategyContext;
+import raf.ppantic.accomodation_service.strategy.PromoCodePricingStrategy;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -22,6 +24,9 @@ public class UnitService {
     private final PriceTierRepository priceTierRepository;
     private final AvailabilityCalendarRepository availabilityCalendarRepository;
     private final FacilityRepository facilityRepository;
+
+    private final AccomodationUnitFactory unitFactory;
+    private final PricingStrategyContext strategyContext;
 
 
     // unit crud
@@ -124,7 +129,61 @@ public class UnitService {
                 unit.getBasePrice(),
                 multiplier,
                 facilitiesExtraCost,
-                totalPrice
+                totalPrice,
+                0,
+                null,
+                null
+        );
+    }
+
+    public PriceCalculationResponse calculatePriceWithStrategy(CalculatePriceWithStrategyRequest request) {
+        if (request.getStartDate().isAfter(request.getEndDate())) {
+            throw new IllegalArgumentException("Start date must be before end date");
+        }
+
+        Unit unit = unitRepository.findById(request.getUnitId())
+                .orElseThrow(() -> new RuntimeException("Unit not found with id: " + request.getUnitId()));
+
+        AccomodationUnit accommodationUnit = unitFactory.create(unit);
+
+        int nights = (int) java.time.temporal.ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate());
+        if (nights == 0) throw new IllegalArgumentException("Minimum stay is 1 night");
+        if (nights < accommodationUnit.getMinStayNights()) {
+            throw new IllegalArgumentException("Minimum stay for this unit type is " + accommodationUnit.getMinStayNights() + " nights");
+        }
+        if (nights > accommodationUnit.getMaxStayNights()) {
+            throw new IllegalArgumentException("Maximum stay for this unit type is " + accommodationUnit.getMaxStayNights() + " nights");
+        }
+        if (request.getGuestCount() > accommodationUnit.getMaxGuests()) {
+            throw new IllegalArgumentException("Maximum guests for this unit type is " + accommodationUnit.getMaxGuests());
+        }
+
+        PricingStrategy strategy = request.getStrategyType() != null
+                ? strategyContext.getStrategy(request.getStrategyType())
+                : strategyContext.autoSelectStrategy(request.getStartDate());
+
+        if (strategy instanceof PromoCodePricingStrategy promoStrategy) {
+            promoStrategy.setPromoCode(request.getPromoCode());
+        }
+
+        double multiplier = strategy.calculateMultiplier(unit, request.getStartDate(), request.getEndDate());
+        double facilitiesExtraCost = unit.getFacilities().stream().mapToDouble(Facility::getExtraCost).sum();
+        double cleaningFee = unit.getBasePrice() * accommodationUnit.getCleaningFeeMultiplier();
+
+        double totalPrice = ((unit.getBasePrice() * multiplier) + facilitiesExtraCost + cleaningFee) * nights;
+
+        return new PriceCalculationResponse(
+                unit.getId(),
+                request.getStartDate(),
+                request.getEndDate(),
+                nights,
+                unit.getBasePrice(),
+                multiplier,
+                facilitiesExtraCost,
+                cleaningFee,
+                totalPrice,
+                strategy.getType().name(),
+                strategy.getDescription()
         );
     }
 
