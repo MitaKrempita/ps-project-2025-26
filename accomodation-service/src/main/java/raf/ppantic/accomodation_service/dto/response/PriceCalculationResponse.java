@@ -20,4 +20,11 @@ public class PriceCalculationResponse {
     private double appliedMultiplier;
     private double facilitiesExtraCost;
     private double totalPrice;
+    private double cleaningFee;
+
+    @Schema(description = "Applied pricing strategy type")
+    private String appliedStrategy;
+
+    @Schema(description = "Strategy details/description")
+    private String strategyDescription;
 }

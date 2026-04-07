@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import raf.ppantic.accomodation_service.dto.request.CalculatePriceWithStrategyRequest;
 import raf.ppantic.accomodation_service.dto.request.CreateAddressRequest;
 import raf.ppantic.accomodation_service.dto.request.CreateAvailabilityRequest;
 import raf.ppantic.accomodation_service.dto.request.CreateUnitRequest;
@@ -76,6 +77,12 @@ public class UnitController {
             @RequestParam LocalDate startDate,
             @RequestParam LocalDate endDate) {
         return ResponseEntity.ok(unitService.calculatePrice(id, startDate, endDate));
+    }
+
+    @PostMapping("/calculate-price-strategy")
+    public ResponseEntity<PriceCalculationResponse> calculatePriceWithStrategy(
+            @Valid @RequestBody CalculatePriceWithStrategyRequest request) {
+        return ResponseEntity.ok(unitService.calculatePriceWithStrategy(request));
     }
 
     @Operation(summary = "Create an address")
