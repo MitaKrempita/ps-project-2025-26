@@ -1,7 +1,6 @@
 package org.raflab.guides_service.dto.response;
 
 import lombok.Data;
-
 import java.util.List;
 
 @Data

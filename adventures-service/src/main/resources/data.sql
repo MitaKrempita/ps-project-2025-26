@@ -10,10 +10,11 @@ INSERT INTO adventure (title, description, difficulty_level, base_price, categor
 INSERT INTO adventure (title, description, difficulty_level, base_price, category_id) VALUES ('Put za grad Crema u Italiji', 'Put za mesto gde je sniman film Call Me By Your Name.', 'EASY', 200.0, 3);
 INSERT INTO adventure (title, description, difficulty_level, base_price, category_id) VALUES ('Planinarenje po planini Jastrebac', 'Penjanje na planinu Jastrebac u blizini Krusevca.', 'MEDIUM', 50.0, 1);
 
-INSERT INTO adventure_review (rating, comment, created_at, adventure_id) VALUES (5, 'Neverovatan grad, vodic je bio sjajan!', CURRENT_TIMESTAMP, 1);
+INSERT INTO adventure_review (rating, comment, created_at, adventure_id) VALUES (4, 'Neverovatan grad, vodic je bio sjajan!', CURRENT_TIMESTAMP, 1);
+INSERT INTO adventure_review (rating, comment, created_at, adventure_id) VALUES (5, 'Odlicna hrana!', CURRENT_TIMESTAMP, 1);
 INSERT INTO adventure_review (rating, comment, created_at, adventure_id) VALUES (4, 'Malo naporno ali se isplatilo, duga cekanja na granici.', CURRENT_TIMESTAMP, 2);
 INSERT INTO adventure_review (rating, comment, created_at, adventure_id) VALUES (5, 'Odlicna organizacija, kao u filmu!', CURRENT_TIMESTAMP, 3);
-INSERT INTO adventure_review (rating, comment, created_at, adventure_id) VALUES (5, 'Prelepa planina.', CURRENT_TIMESTAMP, 4);
+INSERT INTO adventure_review (rating, comment, created_at, adventure_id) VALUES (3, 'Prelepa planina.', CURRENT_TIMESTAMP, 4);
 INSERT INTO adventure_review (rating, comment, created_at, adventure_id) VALUES (4, 'Vrlo opustajuce, poprilicno hladno.', CURRENT_TIMESTAMP, 5);
 
 INSERT INTO gear_requirement (item_name, is_mandatory, adventure_id) VALUES ('Viza za irsku', TRUE, 5);

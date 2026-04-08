@@ -1,19 +1,26 @@
 package org.raflab.adventures_service.service;
 
-import com.sun.net.httpserver.HttpsServer;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
+import org.raflab.adventures_service.client.GuideClient;
+import org.raflab.adventures_service.dto.external.GuideDTO;
 import org.raflab.adventures_service.dto.request.AdventureCreateRequest;
 import org.raflab.adventures_service.dto.response.AdventureDTO;
+import org.raflab.adventures_service.factory.GearMessageFactory;
 import org.raflab.adventures_service.model.Adventure;
 import org.raflab.adventures_service.model.AdventureCategory;
+import org.raflab.adventures_service.model.GearRequirement;
 import org.raflab.adventures_service.model.TimeSlot;
 import org.raflab.adventures_service.repository.AdventureCategoryRepository;
 import org.raflab.adventures_service.repository.AdventureRepository;
+import org.raflab.adventures_service.strategy.PricingStrategy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,11 +33,110 @@ public class AdventureService {
     @Autowired
     private AdventureCategoryRepository categoryRepository;
 
+    @Autowired
+    private GuideClient guideClient;
+
+    @Autowired
+    private List<PricingStrategy> pricingStrategies;
+
+    @CircuitBreaker(name = "guideServiceCB", fallbackMethod = "fallbackGetGuide")
+    @Retry(name = "guideServiceRetry")
+    public GuideDTO getGuideForAdventure(Long guideId) {
+        return guideClient.getGuideById(guideId);
+    }
+
+    public GuideDTO fallbackGetGuide(Long id, Throwable t) {
+        GuideDTO fallback = new GuideDTO();
+        fallback.setId(id);
+        fallback.setFullName("Vodic trenutno nedostupan (Fallback)");
+        fallback.setBio("Sistem za vodice je u kvaru. Greska: " + t.getMessage());
+        return fallback;
+    }
+
+    @CircuitBreaker(name = "guideServiceCB", fallbackMethod = "fallbackGetGuides")
+    public List<GuideDTO> getAllGuidesFromExternal() {
+        return guideClient.getAllGuides();
+    }
+
+    @CircuitBreaker(name = "guideServiceCB", fallbackMethod = "fallbackGetGuides")
+    public List<GuideDTO> getTopRatedGuidesFromExternal(Double minRating) {
+        return guideClient.getTopRatedGuides(minRating);
+    }
+
+    public List<GuideDTO> fallbackGetGuides(Throwable t) {
+        GuideDTO fallback = new GuideDTO();
+        fallback.setFullName("Vodici trenutno nedostupni (Fallback)");
+        fallback.setBio("Sistem za vodice je u kvaru. Greska: " + t.getMessage());
+        return List.of(fallback);
+    }
+
+    public Double calculateFinalPrice(Long adventureId) {
+        Adventure adventure = adventureRepository.findById(adventureId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Avantura nije pronadjena"));
+
+        Double basePrice = adventure.getBasePrice();
+        String difficulty = adventure.getDifficultyLevel().toLowerCase();
+        PricingStrategy chosenStrategy = null;
+
+        for (PricingStrategy s : pricingStrategies) {
+            if (s.getClass().getSimpleName().toLowerCase().contains(difficulty)) {
+                chosenStrategy = s;
+                break;
+            }
+        }
+        if (chosenStrategy == null) {
+            chosenStrategy = pricingStrategies.get(1);
+        }
+
+        return chosenStrategy.calculatePrice(basePrice);
+    }
+
+    public List<String> getGearNotices(Long adventureId) {
+        Adventure adventure = adventureRepository.findById(adventureId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Avantura nije pronadjena"));
+
+        List<String> notices = new ArrayList<>();
+
+        for (GearRequirement gear : adventure.getGearRequirements()) {
+            String type = gear.getIsMandatory() ? "MANDATORY" : "OPTIONAL";
+            String notice = GearMessageFactory.createGearNotice(type, gear.getItemName());
+            notices.add(notice);
+        }
+
+        return notices;
+    }
+
+    public List<AdventureDTO> getHighlyRated(Double minRating) {
+        List<Adventure> adventures = adventureRepository.findHighlyRatedAdventures(minRating);
+        List<AdventureDTO> dtos = new ArrayList<>();
+
+        for (Adventure a : adventures) {
+            dtos.add(this.convertToDTO(a));
+        }
+
+        return dtos;
+    }
+
+    public List<AdventureDTO> getAvailableAdventures() {
+        List<Adventure> adventures = adventureRepository.findAvailableAdventures();
+        List<AdventureDTO> dtos = new ArrayList<>();
+
+        for (Adventure a : adventures) {
+            dtos.add(this.convertToDTO(a));
+        }
+
+        return dtos;
+    }
+
     public List<AdventureDTO> findAll() {
-        return adventureRepository.findAll()
-                .stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
+        List<Adventure> adventures = adventureRepository.findAll();
+        List<AdventureDTO> dtos = new ArrayList<>();
+
+        for (Adventure a : adventures) {
+            dtos.add(this.convertToDTO(a));
+        }
+
+        return dtos;
     }
 
     @Transactional
@@ -60,10 +166,14 @@ public class AdventureService {
     }
 
     public List<AdventureDTO> findByDifficulty(String difficulty) {
-        return adventureRepository.findByDifficultyLevel(difficulty)
-                .stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
+        List<Adventure> adventures = adventureRepository.findByDifficultyLevel(difficulty);
+        List<AdventureDTO> dtos = new ArrayList<>();
+
+        for (Adventure a : adventures) {
+            dtos.add(this.convertToDTO(a));
+        }
+
+        return dtos;
     }
 
     public Double calculateAdventureOccupancy(Long adventureId) {

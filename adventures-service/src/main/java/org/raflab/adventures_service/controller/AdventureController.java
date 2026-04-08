@@ -2,6 +2,7 @@ package org.raflab.adventures_service.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import org.raflab.adventures_service.dto.external.GuideDTO;
 import org.raflab.adventures_service.dto.request.AdventureCreateRequest;
 import org.raflab.adventures_service.dto.response.AdventureDTO;
 import org.raflab.adventures_service.service.AdventureService;
@@ -63,5 +64,47 @@ public class AdventureController {
     @Operation(summary = "Izmena avanture")
     public AdventureDTO update(@PathVariable Long id, @Valid @RequestBody AdventureCreateRequest request) {
         return adventureService.updateAdventure(id, request);
+    }
+
+    @GetMapping("/{id}/guide-info/{guideId}")
+    @Operation(summary = "Dobijanje informacije o vodicu preko drugog servisa")
+    public ResponseEntity<GuideDTO> getGuideInfo(@PathVariable Long guideId) {
+        return ResponseEntity.ok(adventureService.getGuideForAdventure(guideId));
+    }
+
+    @GetMapping("/external-guides")
+    @Operation(summary = "Prikaz svih vodica iz drugog servisa")
+    public ResponseEntity<List<GuideDTO>> getExternalGuides() {
+        return ResponseEntity.ok(adventureService.getAllGuidesFromExternal());
+    }
+
+    @GetMapping("/external-guides/top-rated")
+    @Operation(summary = "Prikaz najbolje ocenjenih vodica iz drugog servisa")
+    public ResponseEntity<List<GuideDTO>> getExternalTopRated(@RequestParam Double minRating) {
+        return ResponseEntity.ok(adventureService.getTopRatedGuidesFromExternal(minRating));
+    }
+
+    @GetMapping("/{id}/final-price")
+    @Operation(summary = "Korigovanje cene koristeci Strategy patern")
+    public ResponseEntity<Double> getFinalPrice(@PathVariable Long id) {
+        return ResponseEntity.ok(adventureService.calculateFinalPrice(id));
+    }
+
+    @GetMapping("/{id}/gear-report")
+    @Operation(summary = "Prikaz obavestenja o potrebnoj opremi koristeci Factory patern")
+    public ResponseEntity<List<String>> getGearReport(@PathVariable Long id) {
+        return ResponseEntity.ok(adventureService.getGearNotices(id));
+    }
+
+    @GetMapping("/highly-rated")
+    @Operation(summary = "Prikaz najbolje ocenjenih avantura")
+    public List<AdventureDTO> getHighlyRated(@RequestParam Double minRating) {
+        return adventureService.getHighlyRated(minRating);
+    }
+
+    @GetMapping("/available")
+    @Operation(summary = "Prikaz avantura sa slobodnim terminima")
+    public List<AdventureDTO> getAvailable() {
+        return adventureService.getAvailableAdventures();
     }
 }
