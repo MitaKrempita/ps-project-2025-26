@@ -1,6 +1,6 @@
-Port: 8082
-Swagger: http://localhost:8082/swagger-ui.html
-H2 Konzola: http://localhost:8082/h2-console
+Port: 8081
+Swagger: http://localhost:8081/swagger-ui.html
+H2 Konzola: http://localhost:8081/h2-console
 JDBC URL: jdbc:h2:mem:guidesdb
 
 Mikroservis za upravljanje vodicima, jezicima koje govore i sertifikate koje imaju.

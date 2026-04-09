@@ -1,6 +1,6 @@
-Port: 8081
-Swagger: http://localhost:8081/swagger-ui.html
-H2 Konzola: http://localhost:8081/h2-console
+Port: 8082
+Swagger: http://localhost:8082/swagger-ui.html
+H2 Konzola: http://localhost:8082/h2-console
 JDBC URL: jdbc:h2:mem:adventuresdb
 
 Mikroservis za upravljanje avanturama, razlicitim kategorijama koje postoje, ocenama za avanture, opremom koja je potrebna za avanturu i organizacijom vremena za avanture.

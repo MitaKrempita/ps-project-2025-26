@@ -1,5 +1,6 @@
 package org.raflab.adventures_service.service;
 
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import org.raflab.adventures_service.client.GuideClient;
@@ -39,18 +40,35 @@ public class AdventureService {
     @Autowired
     private List<PricingStrategy> pricingStrategies;
 
+    public GuideDTO fallbackGetGuide(Long id, Throwable t) {
+        GuideDTO fallback = new GuideDTO();
+        fallback.setId(id);
+        if (t instanceof CallNotPermittedException) {
+            fallback.setFullName("Osigurac otvoren");
+            fallback.setBio("Poziv blokiran jer je osigurac otvoren.");
+        } else {
+            fallback.setFullName("Vodic nedostupan");
+            fallback.setBio("Greska pri pozivu servisa: " + t.getMessage());
+        }
+        return fallback;
+    }
+
     @CircuitBreaker(name = "guideServiceCB", fallbackMethod = "fallbackGetGuide")
     @Retry(name = "guideServiceRetry")
     public GuideDTO getGuideForAdventure(Long guideId) {
         return guideClient.getGuideById(guideId);
     }
 
-    public GuideDTO fallbackGetGuide(Long id, Throwable t) {
+    public List<GuideDTO> fallbackGetGuides(Throwable t) {
         GuideDTO fallback = new GuideDTO();
-        fallback.setId(id);
-        fallback.setFullName("Vodic trenutno nedostupan (Fallback)");
-        fallback.setBio("Sistem za vodice je u kvaru. Greska: " + t.getMessage());
-        return fallback;
+        if (t instanceof CallNotPermittedException) {
+            fallback.setFullName("Osigurac otvoren");
+            fallback.setBio("Poziv blokiran jer je osigurac otvoren.");
+        } else {
+            fallback.setFullName("Vodici nedostupni");
+            fallback.setBio("Greška: " + t.getMessage());
+        }
+        return List.of(fallback);
     }
 
     @CircuitBreaker(name = "guideServiceCB", fallbackMethod = "fallbackGetGuides")
@@ -61,13 +79,6 @@ public class AdventureService {
     @CircuitBreaker(name = "guideServiceCB", fallbackMethod = "fallbackGetGuides")
     public List<GuideDTO> getTopRatedGuidesFromExternal(Double minRating) {
         return guideClient.getTopRatedGuides(minRating);
-    }
-
-    public List<GuideDTO> fallbackGetGuides(Throwable t) {
-        GuideDTO fallback = new GuideDTO();
-        fallback.setFullName("Vodici trenutno nedostupni (Fallback)");
-        fallback.setBio("Sistem za vodice je u kvaru. Greska: " + t.getMessage());
-        return List.of(fallback);
     }
 
     public Double calculateFinalPrice(Long adventureId) {

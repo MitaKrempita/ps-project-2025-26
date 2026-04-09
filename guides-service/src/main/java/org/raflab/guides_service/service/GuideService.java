@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,6 +39,29 @@ public class GuideService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Vodic sa ID-jem " + id + " ne postoji.");
         }
         guideRepository.deleteById(id);
+    }
+
+    public String verifyGuideProfile(Long id) {
+        Guide guide = guideRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vodic sa ID-jem \" + id + \" ne postoji."));
+
+        List<String> warnings = new ArrayList<>();
+
+        // Mora znati bar jedan jezik
+        if (guide.getLanguages() == null || guide.getLanguages().isEmpty()) {
+            warnings.add("Vodic nema jezik");
+        }
+
+        // Mora imati unetu biografiju sa preko 20 karaktera
+        if (guide.getBio() == null || guide.getBio().trim().length() < 20) {
+            warnings.add("Biografija je previse kratka ili je nema.");
+        }
+
+        if (warnings.isEmpty()) {
+            return "Profil vodica " + guide.getFirstName() + " je potpun.";
+        } else {
+            return "Profil vodica ima nedostatke: " + String.join(", ", warnings);
+        }
     }
 
     public GuideDTO save(GuideCreateRequest request) {

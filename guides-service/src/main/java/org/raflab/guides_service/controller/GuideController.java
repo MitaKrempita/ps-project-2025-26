@@ -64,4 +64,10 @@ public class GuideController {
     public GuideDTO update(@PathVariable Long id, @Valid @RequestBody GuideCreateRequest request) {
         return guideService.updateGuide(id, request);
     }
+
+    @GetMapping("/{id}/verify")
+    @Operation(summary = "Verifikacija vodica")
+    public ResponseEntity<String> verifyProfile(@PathVariable Long id) {
+        return ResponseEntity.ok(guideService.verifyGuideProfile(id));
+    }
 }
