@@ -11,7 +11,7 @@ import raf.ppantic.accomodation_service.dto.maintenance.WorkOrderResponse;
 
 import java.util.List;
 
-@FeignClient(name = "maintenance-service", url = "maintenance-service.url")
+@FeignClient(name = "maintenance-service", url = "${maintenance-service.url}")
 public interface MaintenanceClient {
     @PostMapping("/work-orders")
     WorkOrderResponse createWorkOrder(@RequestBody CreateWorkOrderRequest request);
