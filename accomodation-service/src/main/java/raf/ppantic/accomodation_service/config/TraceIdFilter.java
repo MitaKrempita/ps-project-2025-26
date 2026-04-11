@@ -14,24 +14,22 @@ import java.util.UUID;
 
 @Component
 @Order(1)
-public class CorrelationIdFilter extends OncePerRequestFilter {
-    private static final String CORRELATION_HEADER = "X-Correlation-Id";
-    private static final String MDC_KEY = "traceId";
+public class TraceIdFilter extends OncePerRequestFilter {
+    private static final String TRACE_ID_HEADER = "X-Trace-Id";
+    private static final String TRACE_ID_MDC_KEY = "traceId";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        String correlationId = request.getHeader(CORRELATION_HEADER);
-        if (correlationId == null || correlationId.isBlank()) {
-            correlationId = UUID.randomUUID().toString();
-        }
-
-        MDC.put(MDC_KEY, correlationId);
-        response.setHeader(CORRELATION_HEADER, correlationId);
-
         try {
+            String traceId = request.getHeader(TRACE_ID_HEADER);
+            if (traceId == null || traceId.isBlank()) {
+                traceId = UUID.randomUUID().toString();
+            }
+            MDC.put(TRACE_ID_MDC_KEY, traceId);
+            response.setHeader(TRACE_ID_HEADER, traceId);
             filterChain.doFilter(request, response);
         } finally {
-            MDC.remove(MDC_KEY);
+            MDC.remove(TRACE_ID_MDC_KEY);
         }
     }
 }

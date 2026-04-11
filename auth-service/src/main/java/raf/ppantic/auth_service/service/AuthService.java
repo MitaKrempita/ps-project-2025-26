@@ -75,6 +75,23 @@ public class AuthService {
                         .build());
     }
 
+    public ValidationResponse validateApiKey(String apiKey) {
+        String hashedKey = ApiKeyUtil.hashApiKey(apiKey);
+        return userRepository.findByApiKey(hashedKey)
+                .map(user -> ValidationResponse.builder()
+                        .valid(true)
+                        .username(user.getUsername())
+                        .userId(user.getId())
+                        .roles(user.getRoles().stream()
+                                .map(role -> role.getName().name())
+                                .collect(Collectors.toList()))
+                        .build())
+                .orElse(ValidationResponse.builder()
+                        .valid(false)
+                        .roles(List.of())
+                        .build());
+    }
+
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
