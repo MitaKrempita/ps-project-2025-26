@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/validate").permitAll()
                         .requestMatchers("/auth/register").permitAll()
+                        .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()
                 )
