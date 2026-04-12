@@ -1,0 +1,37 @@
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/maintenance_db
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:paki}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+  mvc:
+    format:
+      date: iso
+      date-time: iso
+
+ppantic:
+  maintenance:
+    worker-pool-size: ${WORKER_POOL_SIZE:5}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,refresh
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
