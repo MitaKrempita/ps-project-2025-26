@@ -14,7 +14,7 @@ public class ServiceConfigProperties {
 
     @Data
     public static class RateLimit {
-        private boolean enabled = false;
+        private boolean enabled = true;
         private int requestsPerSecond = 10;
     }
 }

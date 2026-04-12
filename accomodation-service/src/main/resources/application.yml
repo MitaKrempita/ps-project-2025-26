@@ -10,6 +10,9 @@ ppantic:
     retry:
       max-attempts: ${RETRY_MAX_ATTEMPTS:3}
       wait-duration: ${RETRY_WAIT:500ms}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      requests-per-second: ${RATE_LIMIT_RPS:3}
 
 maintenance-service:
   url: ${ppantic.services.maintenance.url}

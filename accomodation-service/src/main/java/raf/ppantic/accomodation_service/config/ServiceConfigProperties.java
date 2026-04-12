@@ -1,6 +1,5 @@
 package raf.ppantic.accomodation_service.config;
 
-import com.sun.tools.javac.Main;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -13,6 +12,7 @@ import org.springframework.stereotype.Component;
 public class ServiceConfigProperties {
     private Services services = new Services();
     private Resilience resilience = new Resilience();
+    private RateLimit rateLimit = new RateLimit();
 
     @Data
     public static class Services {
@@ -41,5 +41,11 @@ public class ServiceConfigProperties {
     public static class Retry {
         private int maxAttempts = 3;
         private String waitDuration = "500ms";
+    }
+
+    @Data
+    public static class RateLimit {
+        private boolean enabled = true;
+        private int requestsPerSecond = 10;
     }
 }
