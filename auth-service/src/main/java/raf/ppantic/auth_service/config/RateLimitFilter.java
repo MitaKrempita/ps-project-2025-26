@@ -64,7 +64,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private String getClientKey(HttpServletRequest request) {
         String apiKey = request.getHeader("X-API-KEY");
-        if (apiKey == null || apiKey.trim().isEmpty()) {
+        if (apiKey != null || !apiKey.trim().isEmpty()) {
             return "api: "  + apiKey;
         }
         return "ip: "  + request.getRemoteAddr();

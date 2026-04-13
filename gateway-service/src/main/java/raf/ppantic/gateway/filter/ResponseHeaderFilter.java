@@ -3,7 +3,8 @@ package raf.ppantic.gateway.filter;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
-import org.springframework.http.server.reactive.ServerHttpResponse;
+import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.http.server.reactive.ServerHttpResponseDecorator;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -17,19 +18,26 @@ public class ResponseHeaderFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         long startTime = Instant.now().toEpochMilli();
 
-        return chain.filter(exchange).then(Mono.fromRunnable(() -> {
-            ServerHttpResponse response = exchange.getResponse();
-            long duration = Instant.now().toEpochMilli() - startTime;
+        ServerHttpRequest request = exchange.getRequest();
 
-            response.getHeaders().add("X-Processing-Time", duration + "ms");
-            response.getHeaders().add("X-Service-Name", "gateway-service");
-            response.getHeaders().add("X-Service-Status", "healthy");
+        ServerHttpResponseDecorator decoratedResponse = new ServerHttpResponseDecorator(exchange.getResponse()) {
+            @Override
+            public Mono<Void> writeWith(org.reactivestreams.Publisher<? extends org.springframework.core.io.buffer.DataBuffer> body) {
+                getDelegate().getHeaders().add("X-Processing-Time",
+                        (Instant.now().toEpochMilli() - startTime) + "ms");
+                getDelegate().getHeaders().add("X-Service-Name", "gateway-service");
+                getDelegate().getHeaders().add("X-Service-Status", "healthy");
 
-            String traceId = exchange.getRequest().getHeaders().getFirst("X-Trace-Id");
-            if (traceId != null) {
-                response.getHeaders().add("X-Trace-Id", traceId);
+                String traceId = request.getHeaders().getFirst("X-Trace-Id");
+                if (traceId != null) {
+                    getDelegate().getHeaders().add("X-Trace-Id", traceId);
+                }
+
+                return super.writeWith(body);
             }
-        }));
+        };
+
+        return chain.filter(exchange.mutate().response(decoratedResponse).build());
     }
 
     @Override
