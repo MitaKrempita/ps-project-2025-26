@@ -1,13 +1,29 @@
+ppantic:
+  services:
+    maintenance:
+      url: ${MAINTENANCE_SERVICE_URL:http://localhost:8082}
+  resilience:
+    circuitbreaker:
+      sliding-window-size: ${CB_SLIDING_WINDOW:10}
+      failure-rate-threshold: ${CB_FAILURE_RATE:50}
+      wait-in-open-state: ${CB_WAIT_DURATION:10s}
+    retry:
+      max-attempts: ${RETRY_MAX_ATTEMPTS:3}
+      wait-duration: ${RETRY_WAIT:500ms}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      requests-per-second: ${RATE_LIMIT_RPS:3}
+
 maintenance-service:
-  url: http://localhost:8082
+  url: ${ppantic.services.maintenance.url}
 
 resilience4j:
   circuitbreaker:
     instances:
       maintenance-service:
-        slidingWindowSize: 10
-        failureRateThreshold: 50
-        waitDurationInOpenState: 10s
+        slidingWindowSize: ${ppantic.resilience.circuitbreaker.sliding-window-size}
+        failureRateThreshold: ${ppantic.resilience.circuitbreaker.failure-rate-threshold}
+        waitDurationInOpenState: ${ppantic.resilience.circuitbreaker.wait-in-open-state}
         permittedNumberOfCallsInHalfOpenState: 3
         registerHealthIndicator: true
         recordExceptions:
@@ -16,17 +32,26 @@ resilience4j:
   retry:
     instances:
       maintenance-service:
-        maxAttempts: 3
-        waitDuration: 500ms
+        maxAttempts: ${ppantic.resilience.retry.max-attempts}
+        waitDuration: ${ppantic.resilience.retry.wait-duration}
         retryExceptions:
           - feign.FeignException
           - java.io.IOException
+
+spring:
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  cloud:
+    config:
+      uri: http://localhost:8888
+      name: accomodation-service
+      profile: default
 
 management:
   endpoints:
     web:
       exposure:
-        include: health,circuitbreakers,circuitbreakerevents,metrics
+        include: health,circuitbreakers,circuitbreakerevents,metrics,refresh
   endpoint:
     health:
       show-details: always

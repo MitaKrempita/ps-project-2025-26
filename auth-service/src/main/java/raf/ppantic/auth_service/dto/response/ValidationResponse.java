@@ -15,4 +15,5 @@ public class ValidationResponse {
     private boolean valid;
     private String username;
     private List<String> roles;
+    private Long userId;
 }

@@ -31,6 +31,13 @@ public class AuthController {
         return ResponseEntity.ok(authService.validateCredentials(request));
     }
 
+    @GetMapping("/validate-key")
+    public ResponseEntity<ValidationResponse> validateKey(
+            @RequestHeader("X-API-KEY") String apiKey) {
+        return ResponseEntity.ok(authService.validateApiKey(apiKey));
+    }
+
+
     @GetMapping("/users")
     public ResponseEntity<List<UserResponse>> getAllUsers() {
         return ResponseEntity.ok(authService.getAllUsers());

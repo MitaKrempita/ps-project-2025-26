@@ -1,0 +1,36 @@
+server:
+  port: 9090
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: http://localhost:8087
+          predicates:
+            - Path=/auth/**
+
+        - id: accomodation-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/units/**,/facilities/**,/addresses/**
+
+        - id: maintenance-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/workers/**,/tasks/**,/work-orders/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,refresh
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
