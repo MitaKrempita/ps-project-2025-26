@@ -1,10 +1,10 @@
-package raf.ppantic.maintenance_service;
+package org.raflab.guides_service;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class MaintenanceServiceApplicationTests {
+class GuidesServiceApplicationTests {
 
 	@Test
 	void contextLoads() {
