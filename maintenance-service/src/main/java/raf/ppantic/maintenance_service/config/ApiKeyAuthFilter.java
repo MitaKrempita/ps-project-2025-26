@@ -29,6 +29,7 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
 
+        // 1. Trust Gateway Headers
         String userRole = request.getHeader("X-User-Role");
         String user = request.getHeader("X-Authenticated-User");
 
@@ -36,11 +37,7 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
             List<GrantedAuthority> authorities = Arrays.stream(userRole.split(","))
                     .map(role -> new SimpleGrantedAuthority("ROLE_" + role.trim()))
                     .collect(Collectors.toList());
-
-            UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(user, null, authorities);
-            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            authenticate(user, authorities, request);
             filterChain.doFilter(request, response);
             return;
         }
@@ -51,11 +48,14 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_ADMIN"));
-        UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken("admin", null, authorities);
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
+        authenticate("admin", List.of(new SimpleGrantedAuthority("ROLE_ADMIN")), request);
         filterChain.doFilter(request, response);
+    }
+
+    private void authenticate(String username, List<GrantedAuthority> authorities, HttpServletRequest request) {
+        UsernamePasswordAuthenticationToken auth =
+                new UsernamePasswordAuthenticationToken(username, null, authorities);
+        auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(auth);
     }
 }
