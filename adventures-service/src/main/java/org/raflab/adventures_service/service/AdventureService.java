@@ -16,6 +16,7 @@ import org.raflab.adventures_service.repository.AdventureCategoryRepository;
 import org.raflab.adventures_service.repository.AdventureRepository;
 import org.raflab.adventures_service.strategy.PricingStrategy;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@RefreshScope
 public class AdventureService {
 
     @Autowired

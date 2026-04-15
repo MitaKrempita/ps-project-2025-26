@@ -23,6 +23,16 @@ spring:
           predicates:
             - Path=/workers/**, /tasks/**, /work-orders/**
 
+        - id: adventures-service
+          uri: http://localhost:8085
+          predicates:
+              - Path=/api/adventures/**
+
+        - id: guides-service
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/guides/**
+
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
 

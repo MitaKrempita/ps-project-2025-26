@@ -5,7 +5,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
-@FeignClient(name = "guides-service", url = "http://localhost:8082/api/guides")
+@FeignClient(name = "guides-service", url = "http://localhost:8086/api/guides")
 public interface GuideClient {
 
     @GetMapping("/{id}")

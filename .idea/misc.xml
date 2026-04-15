@@ -9,12 +9,12 @@
         <option value="$PROJECT_DIR$/adventures_service/pom.xml" />
         <option value="$PROJECT_DIR$/guides-service/pom.xml" />
         <option value="$PROJECT_DIR$/adventures-service/pom.xml" />
+        <option value="$PROJECT_DIR$/config-server/pom.xml" />
+        <option value="$PROJECT_DIR$/gateway-service/pom.xml" />
+        <option value="$PROJECT_DIR$/finance_mikroservis/pom.xml" />
+        <option value="$PROJECT_DIR$/booking_mikroservis/pom.xml" />
+        <option value="$PROJECT_DIR$/auth-service/pom.xml" />
       </list>
-    </option>
-    <option name="ignoredFiles">
-      <set>
-        <option value="$PROJECT_DIR$/maintenance-service/pom.xml" />
-      </set>
     </option>
   </component>
   <component name="ProjectRootManager" version="2" languageLevel="JDK_25" project-jdk-name="corretto-21" project-jdk-type="JavaSDK">
