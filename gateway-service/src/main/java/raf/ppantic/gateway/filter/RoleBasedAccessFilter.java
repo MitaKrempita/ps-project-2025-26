@@ -25,8 +25,13 @@ public class RoleBasedAccessFilter implements GlobalFilter, Ordered {
             new PathAccessRule("/facilities", List.of("ADMIN"), List.of("POST", "DELETE")),
             new PathAccessRule("/workers", List.of("ADMIN"), List.of("POST", "PUT", "DELETE")),
             new PathAccessRule("/work-orders", List.of("ADMIN"), List.of("POST", "PATCH")),
-            new PathAccessRule("/addresses", List.of("ADMIN"), List.of("POST", "PUT", "DELETE"))
-    );
+            new PathAccessRule("/addresses", List.of("ADMIN"), List.of("POST", "PUT", "DELETE")),
+            new PathAccessRule("/api/adventures", List.of("ADMIN", "GUIDE"), List.of("POST", "PUT")),
+            new PathAccessRule("/api/adventures", List.of("ADMIN"), List.of("DELETE")),
+            new PathAccessRule("/api/guides", List.of("ADMIN"), List.of("POST", "DELETE")),
+            new PathAccessRule("/api/guides", List.of("ADMIN", "GUIDE"), List.of("PUT"))
+
+            );
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {

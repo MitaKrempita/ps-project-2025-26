@@ -2,6 +2,7 @@ package raf.ppantic.accomodation_service.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import raf.ppantic.accomodation_service.client.BookingClient;
 import raf.ppantic.accomodation_service.dto.request.*;
 import raf.ppantic.accomodation_service.dto.response.*;
 import raf.ppantic.accomodation_service.entity.*;
@@ -15,6 +16,7 @@ import raf.ppantic.accomodation_service.strategy.PromoCodePricingStrategy;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +29,7 @@ public class UnitService {
 
     private final AccomodationUnitFactory unitFactory;
     private final PricingStrategyContext strategyContext;
+    private final BookingClient bookingClient;
 
 
     // unit crud
@@ -66,8 +69,15 @@ public class UnitService {
     }
 
     public void deleteUnit(Long id) {
-        if (!unitRepository.existsById(id)) {
-            throw new RuntimeException("Unit not found with id: " + id);
+        Unit unit = unitRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Unit not found with id: " + id));
+
+        List<BookingClient.BookingDTO> activeBookings = bookingClient.getBookingsByUnitId(id)
+                .stream()
+                .filter(b -> "CONFIRMED".equalsIgnoreCase(b.status()) || "PENDING".equalsIgnoreCase(b.status()))
+                .toList();
+
+        if (!activeBookings.isEmpty()) {
+            throw new IllegalStateException("Cannot delete unit with " + activeBookings.size() + " active bookings");
         }
         unitRepository.deleteById(id);
     }
