@@ -1,25 +1,39 @@
 package application.useCase;
 
+import application.client.AccomodationClient;
 import domain.model.BookingFinancialSummaryModel;
 import domain.model.BookingModel;
 import domain.repository.BookingRepository;
+import feign.FeignException;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@RefreshScope
 public class BookingUseCase {
     private final BookingRepository bookingRepository;
     private final AddOnItemUseCase addOnItemUseCase;
     private final BookingStatusLogUseCase bookingStatusLogUseCase;
+    private final AccomodationClient accomodationClient;
 
-    public BookingUseCase(BookingRepository bookingRepository, AddOnItemUseCase addOnItemUseCase, BookingStatusLogUseCase bookingStatusLogUseCase) {
+    public BookingUseCase(BookingRepository bookingRepository,
+                          AddOnItemUseCase addOnItemUseCase,
+                          BookingStatusLogUseCase bookingStatusLogUseCase,
+                          @Lazy AccomodationClient accomodationClient) {
         this.bookingRepository = bookingRepository;
         this.addOnItemUseCase = addOnItemUseCase;
         this.bookingStatusLogUseCase = bookingStatusLogUseCase;
+        this.accomodationClient = accomodationClient;
     }
 
     public Optional<BookingModel> findBookingById(Integer id) {
@@ -31,9 +45,33 @@ public class BookingUseCase {
     public List<BookingModel> findAllBookingsByGuestId(Integer id) {
         return bookingRepository.findAllByGuestId(id);
     }
+    @Transactional
     public BookingModel createBooking(BookingModel bookingModel) {
+        try {
+            accomodationClient.getUnitById((long) bookingModel.getUnitId());
+
+            LocalDate start = bookingModel.getStartDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            LocalDate end = bookingModel.getEndDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+            Boolean available = accomodationClient.checkAvailability((long) bookingModel.getUnitId(), start, end);
+            if (available == null || !available) {
+                throw new IllegalArgumentException("Accomodation unit is not available for selected dates");
+            }
+        } catch (FeignException.NotFound e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Accomodation unit does not exist: " + bookingModel.getUnitId());
+        } catch (FeignException e) {
+            if (e.status() >= 500 || e.status() == -1) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                        "Accomodation service is unavailable");
+            }
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Error while validating accomodation data");
+        }
+
         return bookingRepository.save(bookingModel);
     }
+
     public BookingModel updateBooking(BookingModel bookingModel) {
         return bookingRepository.update(bookingModel);
     }

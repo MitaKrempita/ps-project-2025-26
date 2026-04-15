@@ -23,14 +23,14 @@ public class ResponseHeaderFilter implements GlobalFilter, Ordered {
         ServerHttpResponseDecorator decoratedResponse = new ServerHttpResponseDecorator(exchange.getResponse()) {
             @Override
             public Mono<Void> writeWith(org.reactivestreams.Publisher<? extends org.springframework.core.io.buffer.DataBuffer> body) {
-                getDelegate().getHeaders().add("X-Processing-Time",
+                getDelegate().getHeaders().set("X-Processing-Time",
                         (Instant.now().toEpochMilli() - startTime) + "ms");
-                getDelegate().getHeaders().add("X-Service-Name", "gateway-service");
-                getDelegate().getHeaders().add("X-Service-Status", "healthy");
+                getDelegate().getHeaders().set("X-Service-Name", "gateway-service");
+                getDelegate().getHeaders().set("X-Service-Status", "healthy");
 
                 String traceId = request.getHeaders().getFirst("X-Trace-Id");
                 if (traceId != null) {
-                    getDelegate().getHeaders().add("X-Trace-Id", traceId);
+                    getDelegate().getHeaders().set("X-Trace-Id", traceId);
                 }
 
                 return super.writeWith(body);

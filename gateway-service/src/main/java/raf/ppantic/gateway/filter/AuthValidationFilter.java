@@ -1,33 +1,40 @@
 package raf.ppantic.gateway.filter;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.reactive.function.client.WebClient.RequestHeadersSpec;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
-import java.awt.*;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-@Slf4j
 @Component
-@RequiredArgsConstructor
+@RefreshScope
 public class AuthValidationFilter implements GlobalFilter, Ordered {
     private final WebClient.Builder webClientBuilder;
+    @Value("${gateway.auth-service-url:http://localhost:8087}")
+    private String authServiceUrl;
 
-    private static final String AUTH_SERVICE_URL = "http://localhost:8087";
     private static final String API_KEY_HEADER = "X-API-KEY";
+    private static final String TRACE_ID_HEADER = "X-Trace-Id";
+
+    public AuthValidationFilter(WebClient.Builder webClientBuilder) {
+        this.webClientBuilder = webClientBuilder;
+    }
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -44,24 +51,43 @@ public class AuthValidationFilter implements GlobalFilter, Ordered {
             return onError(exchange, HttpStatus.UNAUTHORIZED, "Missing X-API-KEY header");
         }
 
-        return webClientBuilder.build()
+        RequestHeadersSpec<?> requestSpec = webClientBuilder.build()
                 .get()
-                .uri(AUTH_SERVICE_URL + "/auth/validate-key")
-                .header(API_KEY_HEADER, apiKey)
-                .retrieve()
+                .uri(authServiceUrl + "/auth/validate-key")
+                .header(API_KEY_HEADER, apiKey);
+
+        String traceId = request.getHeaders().getFirst(TRACE_ID_HEADER);
+        if (traceId != null && !traceId.isBlank()) {
+            requestSpec = requestSpec.header(TRACE_ID_HEADER, traceId);
+        }
+
+        return requestSpec.retrieve()
                 .bodyToMono(AuthValidationResponse.class)
                 .flatMap(response -> {
                     if (response.valid()) {
+                        List<String> roles = response.roles() == null ? List.of() : response.roles();
+                        String username = response.username() == null ? "unknown" : response.username();
                         ServerHttpRequest modifiedRequest = request.mutate()
-                                .header("X-Authenticated-User", response.username)
-                                .header("X-User-Role", String.join(",", response.roles()))
+                                .header("X-Authenticated-User", username)
+                                .header("X-User-Role", String.join(",", roles))
                                 .build();
-                        log.debug("Authenticated user: {}, roles: {}", response.username(), response.roles());
                         return chain.filter(exchange.mutate().request(modifiedRequest).build());
                     } else {
-                        return onError(exchange, HttpStatus.SERVICE_UNAVAILABLE, "Auth service unavailable");
+                        return onError(exchange, HttpStatus.UNAUTHORIZED, "Invalid API key");
                     }
-                });
+                })
+                .onErrorResume(WebClientResponseException.class, ex -> {
+                    HttpStatusCode statusCode = ex.getStatusCode();
+                    if (statusCode.value() == HttpStatus.TOO_MANY_REQUESTS.value()) {
+                        return onError(exchange, HttpStatus.TOO_MANY_REQUESTS, "Auth service rate limit exceeded");
+                    }
+                    if (statusCode.is4xxClientError()) {
+                        return onError(exchange, HttpStatus.UNAUTHORIZED, "Invalid API key");
+                    }
+                    return onError(exchange, HttpStatus.SERVICE_UNAVAILABLE, "Auth service unavailable");
+                })
+                .onErrorResume(WebClientRequestException.class,
+                        ex -> onError(exchange, HttpStatus.SERVICE_UNAVAILABLE, "Auth service unavailable"));
     }
 
     private Mono<Void> onError(ServerWebExchange exchange, HttpStatus status, String message) {

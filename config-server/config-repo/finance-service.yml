@@ -1,0 +1,54 @@
+﻿server:
+  port: 8083
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:financedb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: "6"
+    password: "9"
+  jpa:
+    hibernate:
+      ddl-auto: none
+    defer-datasource-initialization: true
+    packages-to-scan: infrastructure.persistance
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  cloud:
+    openfeign:
+      client:
+        refresh-enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      bookingService:
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 5
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+        permittedNumberOfCallsInHalfOpenState: 1
+        minimumNumberOfCalls: 3
+  retry:
+    instances:
+      bookingService:
+        maxAttempts: 3
+        waitDuration: 500ms
+
+booking:
+  service:
+    url: http://localhost:8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+
+
+

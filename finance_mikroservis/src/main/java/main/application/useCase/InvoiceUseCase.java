@@ -8,12 +8,15 @@ import main.domain.models.TaxRateModel;
 import main.domain.repositorys.InvoiceRepository;
 import main.interfaces.projection.InvoicePaymentSummaryProjection;
 
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@RefreshScope
 public class InvoiceUseCase {
     private final InvoiceRepository invoiceRepository;
     private final BookingClientService bookingClient;
@@ -44,9 +47,9 @@ public class InvoiceUseCase {
         {
             throw e;
         }
-        catch (Exception e)
+        catch (ResponseStatusException e)
         {
-            throw new IllegalArgumentException("Ne postoji booking");
+            throw e;
         }
       invoiceModel.setSubtotal(bookingTotal); //ovo ima smisla samo ako je 1 booking == 1 invoice, sa vise mora da se promeni
         TaxRateModel taxRateModel = taxRateUseCase.findById(invoiceModel.getTaxRateId()).orElseThrow(() -> new IllegalArgumentException("Ne postoji taxRate"));

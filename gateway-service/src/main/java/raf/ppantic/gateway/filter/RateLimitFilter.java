@@ -1,7 +1,8 @@
 package raf.ppantic.gateway.filter;
 
-import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -21,9 +22,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Component
+@RefreshScope
 public class RateLimitFilter implements GlobalFilter, Ordered {
     private final Map<String, RequestCount> requestCounts = new ConcurrentHashMap<>();
-    private final int maxRequestsPerSecond = 10;
+    @Value("${gateway.rate-limit.requests-per-second:10}")
+    private int maxRequestsPerSecond;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -34,14 +37,14 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
                 k -> new RequestCount(currentTime));
 
         synchronized (count) {
-            if (currentTime - count.getWindowStart() > 1000) {
-                count.setCount(0);
-                count.setWindowStart(currentTime);
+            if (currentTime - count.windowStart > 1000) {
+                count.count = 0;
+                count.windowStart = currentTime;
             }
 
             count.increment();
 
-            if (count.getCount() > maxRequestsPerSecond) {
+            if (count.count > maxRequestsPerSecond) {
                 ServerHttpResponse response = exchange.getResponse();
                 response.setStatusCode(HttpStatus.TOO_MANY_REQUESTS);
                 response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
@@ -55,7 +58,7 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
 
             exchange.getResponse().getHeaders().add("X-RateLimit-Limit", String.valueOf(maxRequestsPerSecond));
             exchange.getResponse().getHeaders().add("X-RateLimit-Remaining",
-                    String.valueOf(Math.max(0, maxRequestsPerSecond - count.getCount())));
+                    String.valueOf(Math.max(0, maxRequestsPerSecond - count.count)));
         }
 
         return chain.filter(exchange);
@@ -71,10 +74,12 @@ public class RateLimitFilter implements GlobalFilter, Ordered {
         if (apiKey != null && !apiKey.isBlank()) {
             return "api:" + apiKey;
         }
+        if (exchange.getRequest().getRemoteAddress() == null) {
+            return "ip:unknown";
+        }
         return "ip:" + Objects.requireNonNull(exchange.getRequest().getRemoteAddress()).getAddress().getHostAddress();
     }
 
-    @Data
     private static class RequestCount {
         private long windowStart;
         private int count;

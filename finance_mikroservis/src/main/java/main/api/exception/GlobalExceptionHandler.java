@@ -1,37 +1,59 @@
 package main.api.exception;
 
-import feign.RetryableException;
-import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import main.application.exception.BookingServiceUnavailableException;
-
-import java.time.Instant;
-import java.time.format.DateTimeFormatter;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ExceptionDTO> handleIllegalArgumentException(IllegalArgumentException e) {
+    public ResponseEntity<ExceptionDTO> handleIllegalArgumentException(IllegalArgumentException e, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ExceptionDTO("BAD_REQUEST", e.getMessage(), dateFormater(Instant.now()), "IllegalArgumentException"));
+                    .body(new ExceptionDTO(
+                            HttpStatus.BAD_REQUEST.value(),
+                            HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                            e.getMessage(),
+                            request.getRequestURI()
+                    ));
     }
+
     @ExceptionHandler(BookingServiceUnavailableException.class)
-    public ResponseEntity<ExceptionDTO> handleBookingServiceUnavailableException(BookingServiceUnavailableException e) {
+    public ResponseEntity<ExceptionDTO> handleBookingServiceUnavailableException(BookingServiceUnavailableException e, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                    .body(new ExceptionDTO("SERVICE_UNAVAILABLE", e.getMessage(),  dateFormater(Instant.now()), "BookingServiceUnavailableException"));
+                    .body(new ExceptionDTO(
+                            HttpStatus.SERVICE_UNAVAILABLE.value(),
+                            HttpStatus.SERVICE_UNAVAILABLE.getReasonPhrase(),
+                            e.getMessage(),
+                            request.getRequestURI()
+                    ));
     }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ExceptionDTO> handleResponseStatusException(ResponseStatusException e, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());
+        return ResponseEntity.status(status)
+                .body(new ExceptionDTO(
+                        status.value(),
+                        status.getReasonPhrase(),
+                        e.getReason(),
+                        request.getRequestURI()
+                ));
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ExceptionDTO> handleException(Exception e) {
+    public ResponseEntity<ExceptionDTO> handleException(Exception e, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ExceptionDTO("INTERNAL_SERVER_ERROR", e.getMessage(),  dateFormater(Instant.now()), "Exception"));
-    }
-    public static String dateFormater(Instant instant)
-    {
-        return DateTimeFormatter.ISO_INSTANT.format(instant);
+                    .body(new ExceptionDTO(
+                            HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                            HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),
+                            e.getMessage(),
+                            request.getRequestURI()
+                    ));
     }
 }

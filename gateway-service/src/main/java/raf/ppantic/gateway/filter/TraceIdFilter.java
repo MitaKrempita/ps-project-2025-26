@@ -1,14 +1,18 @@
 package raf.ppantic.gateway.filter;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.http.server.reactive.ServerHttpRequest;
+import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.util.UUID;
 
+@Component
+@Slf4j
 public class TraceIdFilter implements GlobalFilter, Ordered {
     private static final String TRACE_ID_HEADER = "X-Trace-Id";
 
@@ -24,9 +28,9 @@ public class TraceIdFilter implements GlobalFilter, Ordered {
                 .header(TRACE_ID_HEADER, traceId)
                 .build();
 
-        exchange.getResponse().getHeaders().add(TRACE_ID_HEADER, traceId);
+        exchange.getResponse().getHeaders().set(TRACE_ID_HEADER, traceId);
 
-        System.out.println("[" + traceId + "] " + modifiedRequest.getMethod() + " " + modifiedRequest.getURI().getPath());
+        log.info("[{}] {} {}", traceId, modifiedRequest.getMethod(), modifiedRequest.getURI().getPath());
 
         return chain.filter(exchange.mutate().request(modifiedRequest).build());
     }

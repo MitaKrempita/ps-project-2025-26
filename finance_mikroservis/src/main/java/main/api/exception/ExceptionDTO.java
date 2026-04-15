@@ -1,43 +1,41 @@
 package main.api.exception;
 
+import org.slf4j.MDC;
+
+import java.time.Instant;
 
 public class ExceptionDTO {
-    private String status;
-    private String message;
     private String timestamp;
+    private int status;
     private String error;
+    private String message;
+    private String path;
+    private String traceId;
 
-    public ExceptionDTO(String status, String message, String timestamp, String error) {
+    public ExceptionDTO(int status, String error, String message, String path) {
+        this.timestamp = Instant.now().toString();
         this.status = status;
-        this.message = message;
-        this.timestamp = timestamp;
         this.error = error;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-    public void setMessage(String message) {
         this.message = message;
-    }
-    public String getTimestamp() {
-        return timestamp;
+        this.path = path;
+        this.traceId = MDC.get("traceId");
     }
 
-    public void setTimestamp(String timestamp) {
-        this.timestamp = timestamp;
-    }
-    public String getError() {
-        return error;
-    }
-    public void setError(String error) {
-        this.error = error;
-    }
+    public String getTimestamp() { return timestamp; }
+    public void setTimestamp(String timestamp) { this.timestamp = timestamp; }
+
+    public int getStatus() { return status; }
+    public void setStatus(int status) { this.status = status; }
+
+    public String getError() { return error; }
+    public void setError(String error) { this.error = error; }
+
+    public String getMessage() { return message; }
+    public void setMessage(String message) { this.message = message; }
+
+    public String getPath() { return path; }
+    public void setPath(String path) { this.path = path; }
+
+    public String getTraceId() { return traceId; }
+    public void setTraceId(String traceId) { this.traceId = traceId; }
 }
